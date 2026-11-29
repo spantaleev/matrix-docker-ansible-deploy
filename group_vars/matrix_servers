@@ -5901,6 +5901,9 @@ grafana_hostname: "{{ matrix_server_fqn_grafana }}"
 
 grafana_base_path: "{{ matrix_base_data_path }}/grafana"
 
+# Use the supported Grafana OSS image repository until the role updates its default.
+# See https://grafana.com/docs/grafana/latest/setup-grafana/installation/docker/
+grafana_container_image: "{{ grafana_container_image_registry_prefix }}grafana/grafana:{{ grafana_container_image_tag }}"
 grafana_container_image_registry_prefix_upstream: "{{ matrix_container_global_registry_prefix_override if matrix_container_global_registry_prefix_override else grafana_container_image_registry_prefix_upstream_default }}"
 
 grafana_container_network: "{{ matrix_monitoring_container_network }}"
