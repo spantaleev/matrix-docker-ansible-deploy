@@ -276,7 +276,7 @@ allow_announcements_check = {{ matrix_continuwuity_config_allow_announcements_ch
 #
 #ip_lookup_strategy = 5
 
-# The source to use for discovering the real connecting client IP.
+# Accepted sources for the connecting client IP, in order of preference.
 #
 # Takes any of the following options:
 #
@@ -287,15 +287,18 @@ allow_announcements_check = {{ matrix_continuwuity_config_allow_announcements_ch
 # "true_client_ip" - `True-Client-Ip` header
 # "x_envoy_external_address" - `X-Envoy-External-Address` header
 # "x_real_ip" - `X-Real-Ip` header
+# "direct" - the directly connected IP address
 #
 # Only set this if you are certain only your reverse proxy
 # will send the expected header. There is no "is the connecting IP allowed
 # to set this header" check; if the header selected is present, it is
 # used.
 #
-# Defaults to the IP address actually making the connection.
+# If you configure a list and none of its sources is available, the
+# request is rejected. Include "direct" last to fall back to the
+# directly connected IP, as the deprecated request_ip_source did.
 #
-#request_ip_source = false
+#accepted_ip_sources = ["direct"]
 
 # Max request size for file uploads in bytes. Defaults to 20MB.
 # Also limits incoming federated media.
@@ -659,8 +662,10 @@ default_room_version = {{ matrix_continuwuity_config_default_room_version | to_j
 # Jaeger exporter. Traces will be sent via OTLP to a collector (such as
 # Jaeger) that supports the OpenTelemetry Protocol.
 #
-# Configure your OTLP endpoint using the OTEL_EXPORTER_OTLP_ENDPOINT
-# environment variable (defaults to http://localhost:4318).
+# Configure the endpoint using OTEL_EXPORTER_OTLP_ENDPOINT or
+# OTEL_EXPORTER_OTLP_TRACES_ENDPOINT (defaults to http://localhost:4318).
+# Set the protocol using the OTEL_EXPORTER_OTLP_PROTOCOL environment
+# variable.
 #
 #allow_otlp = false
 
@@ -668,11 +673,6 @@ default_room_version = {{ matrix_continuwuity_config_default_room_version | to_j
 # to the OTLP collector.
 #
 #otlp_filter = "info"
-
-# Protocol to use for OTLP tracing export. Options are "http" or "grpc".
-# The HTTP protocol uses port 4318 by default, while gRPC uses port 4317.
-#
-#otlp_protocol = "http"
 
 # If the 'perf_measurements' compile-time feature is enabled, enables
 # collecting folded stack trace profile of tracing spans using
