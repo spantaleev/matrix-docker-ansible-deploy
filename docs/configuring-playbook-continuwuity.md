@@ -39,7 +39,7 @@ matrix_continuwuity_config_registration_token: ''
 
 There are some additional things you may wish to configure about the server.
 
-Continuwuity disables legacy unauthenticated media endpoints by default. Older clients and direct media links using these endpoints will stop working; use clients that support authenticated media.
+Continuwuity requires clients that support authenticated media. Direct links to the old unauthenticated media endpoints no longer work. If you maintain a custom configuration template, remove any `allow_legacy_media` and `freeze_legacy_media` settings.
 
 Take a look at:
 
