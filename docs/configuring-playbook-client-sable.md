@@ -16,6 +16,8 @@ Sable is a web client focusing primarily on simple, elegant and secure interface
 
 Sable requires a homeserver which supports [Simplified Sliding Sync](https://github.com/matrix-org/matrix-spec-proposals/pull/4186), like [Synapse](configuring-playbook-synapse.md). [Dendrite](configuring-playbook-dendrite.md) [does not support it](https://github.com/element-hq/dendrite/issues/3236), so it's not possible to use Sable with it.
 
+Sable's upstream Dockerfile supports native builds on `amd64` and `arm64`. On other architectures, set `sable_container_image_self_build_repo` to a compatible fork, or set `sable_container_image_self_build: false` and supply a compatible `sable_container_image`.
+
 ## Adjusting DNS records
 
 By default, this playbook installs Sable on the `sable.` subdomain (`sable.example.com`) and requires you to create a CNAME record for `sable`, which targets `matrix.example.com`.

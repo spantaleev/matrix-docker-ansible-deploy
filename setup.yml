@@ -3,6 +3,24 @@
   hosts: "{{ target if target is defined else 'matrix_servers' }}"
   become: true
 
+  pre_tasks:
+    - name: Fail if the upstream Sable self-build does not support the host architecture
+      ansible.builtin.fail:
+        msg: >-
+          The upstream Sable Dockerfile supports amd64 and arm64. This host uses {{ matrix_architecture or ansible_facts.architecture }}.
+          Disable Sable, set sable_container_image_self_build_repo to a compatible fork,
+          or set sable_container_image_self_build to false and provide a compatible sable_container_image.
+      when:
+        - sable_enabled | bool
+        - matrix_architecture not in ['amd64', 'arm64']
+        - sable_container_image_self_build | bool
+        - sable_container_image_self_build_repo == 'https://git.sable.moe/SableClient/sable-next.git'
+      tags:
+        - setup-all
+        - setup-sable
+        - install-all
+        - install-sable
+
   roles:
     # Most of the roles below are not distributed with the playbook, but downloaded separately using `ansible-galaxy` via the `just roles` command (see `justfile`).
     - role: galaxy/playbook_help
