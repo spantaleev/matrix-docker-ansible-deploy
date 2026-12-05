@@ -109,7 +109,7 @@
 - name: Ensure matrix-ketesa Docker image is built
   community.docker.docker_image_build:
     name: "{{ matrix_ketesa_container_image }}"
-    dockerfile: Dockerfile
+    dockerfile: "{{ matrix_ketesa_container_image_self_build_dockerfile }}"
     path: "{{ matrix_ketesa_container_src_files_path }}"
     pull: true
     rebuild: "{{ 'always' if matrix_ketesa_git_pull_results.changed | bool else 'never' }}"
