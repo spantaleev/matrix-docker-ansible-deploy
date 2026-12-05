@@ -75,7 +75,7 @@
           --tag={{ matrix_client_commet_container_image }}
           --build-arg GIT_HASH={{ matrix_client_commet_container_image_self_build_git_hash }}
           --build-arg VERSION_TAG={{ matrix_client_commet_container_image_self_build_version_tag }}
-          --build-arg BUILD_DATE={{ ansible_date_time.epoch }}
+          --build-arg BUILD_DATE={{ ansible_facts['date_time']['epoch'] }}
           --file={{ matrix_client_commet_container_src_path }}/Dockerfile
           {{ matrix_client_commet_container_src_path }}
       changed_when: true
