@@ -82,14 +82,21 @@
           (rc={{ matrix_element_admin_root_http.rc }}, status={{ matrix_element_admin_root_http.stdout_lines[-1] | default('missing') }})
         success_msg: "Element Admin serves its real application root over HTTP"
 
-    # The image entrypoint base64-embeds JSON in index.html from SERVER_NAME. Decode
-    # that exact live value instead of trusting that the environment merely exists.
+    # The image entrypoint embeds base64-encoded JSON from SERVER_NAME in the
+    # application root's data-config attribute.
     - name: Extract the live configuration and application asset path
       ansible.builtin.set_fact:
         matrix_element_admin_embedded_config_base64: >-
-          {{ matrix_element_admin_root_body | regex_search('(?<=window.APP_CONFIG_BASE64 = ")[^"]+(?=";)') }}
+          {{ matrix_element_admin_root_body | regex_search('(?<=id="app" data-config=")[A-Za-z0-9+/=]+(?=")') }}
         matrix_element_admin_application_asset_path: >-
           {{ matrix_element_admin_root_body | regex_search('(?<=src=")[/]assets[/][^"]+(?=")') }}
+
+    - name: Assert the application root has injected configuration
+      ansible.builtin.assert:
+        that:
+          - matrix_element_admin_embedded_config_base64 is string
+          - matrix_element_admin_embedded_config_base64 | length > 0
+        fail_msg: "Element Admin did not serve a base64-encoded data-config attribute on its application root"
 
     - name: Decode the live Element Admin configuration
       ansible.builtin.set_fact:
