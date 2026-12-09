@@ -21,6 +21,8 @@ Take a look at:
 
 When [Synapse](configuring-playbook-synapse.md) is your homeserver, the playbook also registers LiveKit JWT Service as a Synapse application service. This enables the stable MatrixRTC LiveKit transport (`m.livekit`): clients request call tokens through your homeserver, which forwards these requests to LiveKit JWT Service.
 
+Synapse advertises the stable endpoints in `/_matrix/client/versions` when the playbook manages this registration. If you register an external LiveKit JWT Service manually, set `matrix_synapse_matrix_rtc_advertise_msc4195_stable: true` once the service is on version 0.10.0 or later.
+
 [Tuwunel](configuring-playbook-tuwunel.md) supports the same integration when you enable the Matrix RTC stack and set the following in `inventory/host_vars/matrix.example.com/vars.yml`:
 
 ```yaml

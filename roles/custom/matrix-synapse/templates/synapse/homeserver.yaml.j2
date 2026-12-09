@@ -3012,5 +3012,8 @@ rc_delayed_event_mgmt: {{ matrix_synapse_rc_delayed_event_mgmt | to_json }}
 
 matrix_rtc:
   transports: {{ matrix_synapse_matrix_rtc_transports | to_json }}
+{% if matrix_synapse_matrix_rtc_advertise_msc4195_stable | bool %}
+  advertise_msc4195_stable: true
+{% endif %}
 
 # vim:ft=yaml
