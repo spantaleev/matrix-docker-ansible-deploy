@@ -578,8 +578,8 @@ retention:
   enabled: {{ matrix_synapse_retention_enabled|to_json }}
 
   # Default retention policy. If set, Synapse will apply it to rooms that lack the
-  # 'm.room.retention' state event. Currently, the value of 'min_lifetime' doesn't
-  # matter much because Synapse doesn't take it into account yet.
+  # 'm.room.retention' state event. Synapse accepts and validates the legacy
+  # 'min_lifetime' value, but it does not affect purging.
   #
   {% if matrix_synapse_retention_default_policy_min_lifetime | length > 0 or matrix_synapse_retention_default_policy_max_lifetime | length > 0 %}
   default_policy:
@@ -591,10 +591,8 @@ retention:
   {% endif %}
   {% endif %}
 
-  # Retention policy limits. If set, and the state of a room contains a
-  # 'm.room.retention' event in its state which contains a 'min_lifetime' or a
-  # 'max_lifetime' that's out of these bounds, Synapse will cap the room's policy
-  # to these limits when running purge jobs.
+  # Lower and upper bounds on 'max_lifetime' when running purge jobs.
+  # These bounds apply to both room-specific policies and the default policy.
   #
   {% if matrix_synapse_retention_allowed_lifetime_min | length > 0 %}
   allowed_lifetime_min: {{ matrix_synapse_retention_allowed_lifetime_min|to_json }}
