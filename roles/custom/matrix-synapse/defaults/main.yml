@@ -516,13 +516,13 @@ matrix_synapse_oembed_additional_providers: []
 matrix_synapse_retention_enabled: false
 # "A single var to control them all" - applied to all retention period vars, applied only if a value is set, e.g. : "1d", "1w", "1m", "1y"
 matrix_synapse_retention_period: ""
-# The default min lifetime, applied only if a value is set, e.g. : "1d", "1w", "1m", "1y"
+# Synapse accepts and validates this legacy value, but it does not affect purging.
 matrix_synapse_retention_default_policy_min_lifetime: "{{ matrix_synapse_retention_period }}"
 # The default max lifetime, applied only if a value is set, e.g. : "1d", "1w", "1m", "1y"
 matrix_synapse_retention_default_policy_max_lifetime: "{{ matrix_synapse_retention_period }}"
-# The allowed min lifetime, applied only if a value is set, e.g. : "1d", "1w", "1m", "1y"
+# The lower bound on max_lifetime when purging messages, e.g. "1d", "1w", "1m", "1y".
 matrix_synapse_retention_allowed_lifetime_min: "{{ matrix_synapse_retention_period }}"
-# The allowed max lifetime, applied only if a value is set, e.g. : "1d", "1w", "1m", "1y"
+# The upper bound on max_lifetime when purging messages, e.g. "1d", "1w", "1m", "1y".
 matrix_synapse_retention_allowed_lifetime_max: "{{ matrix_synapse_retention_period }}"
 # The list of the purge jobs, structure (all fields are optional, example below contains all available variants):
 # - longest_max_lifetime: "1d"
