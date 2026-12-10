@@ -40,3 +40,16 @@
   ansible.builtin.fail:
     msg: "The Matrix Corporal HTTP API is enabled (`matrix_corporal_http_api_enabled`), but no auth token has been set in `matrix_corporal_http_api_auth_token`"
   when: "matrix_corporal_http_api_enabled | bool and matrix_corporal_http_api_auth_token == ''"
+
+- name: Inject warning about matrix-corporal being discontinued
+  ansible.builtin.set_fact:
+    devture_playbook_runtime_messages_list: >-
+      {{
+        devture_playbook_runtime_messages_list | default([])
+        +
+        [
+          "Warning: matrix-corporal is enabled (matrix_corporal_enabled), but it has been discontinued and will not receive any more updates, not even security fixes." ~
+          " You should switch away from it." ~
+          " Before disabling it, see https://github.com/spantaleev/matrix-docker-ansible-deploy/blob/master/docs/configuring-playbook-matrix-corporal.md#switching-away-from-matrix-corporal"
+        ]
+      }}

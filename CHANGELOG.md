@@ -1,3 +1,11 @@
+# 2026-12-10
+
+## Matrix Corporal has been discontinued
+
+[Matrix Corporal](./docs/configuring-playbook-matrix-corporal.md) has been discontinued and will not receive any more updates, not even security fixes.
+
+The playbook can still install it for now, but prints a warning if it's enabled. If you use it, follow [Switching away from Matrix Corporal](./docs/configuring-playbook-matrix-corporal.md#switching-away-from-matrix-corporal) **before** disabling it. Otherwise, users may get locked out and users you've revoked access for may regain it.
+
 # 2026-11-27
 
 ## (BC Break) Matrix.to role has been relocated and variable names need adjustments
