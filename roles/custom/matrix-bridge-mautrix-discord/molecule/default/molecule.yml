@@ -29,6 +29,10 @@ provisioner:
       all:
         matrix_bridge_mautrix_discord_container_network: mautrix-discord-molecule
 
+        # Direct media stays on so converge and the scenario's start assertions prove
+        # the pinned connector implements `bridgev2.DirectMediableNetwork`.
+        matrix_bridge_mautrix_discord_direct_media_enabled: true
+
         # The stub prepare.yml stands up. Not a real homeserver, and nothing is asserted
         # about it. There is deliberately no Discord on the other side either.
         matrix_bridge_mautrix_discord_homeserver_address: http://matrix.molecule.local:8008

@@ -29,6 +29,10 @@ provisioner:
       all:
         matrix_bridge_mautrix_telegram_container_network: mautrix-telegram-molecule
 
+        # Direct media stays on so converge and the scenario's start assertions prove
+        # the pinned connector implements `bridgev2.DirectMediableNetwork`.
+        matrix_bridge_mautrix_telegram_direct_media_enabled: true
+
         # The stub prepare.yml stands up. It is not a real homeserver and the scenario
         # does not attempt to bridge a Telegram account.
         matrix_bridge_mautrix_telegram_homeserver_address: http://matrix.molecule.local:8008

@@ -67,9 +67,28 @@ matrix_bridges_encryption_default: true
 **Alternatively**, for a specific bridge:
 
 ```yaml
-matrix_bridge_mautrix_SERVICENAME_bridge_encryption_enabled: true
+matrix_bridge_mautrix_SERVICENAME_bridge_encryption_allow: true
 matrix_bridge_mautrix_SERVICENAME_bridge_encryption_default: true
 ```
+
+### Enable direct media (optional)
+
+[Direct media access](https://docs.mau.fi/bridges/go/discord/direct-media.html) makes a bridge serve media from the remote network itself, instead of reuploading it into your homeserver's media repository. The bridge then acts as a media-only Matrix homeserver under its own server name.
+
+Direct media is off by default. It is supported by `mautrix-discord`, `mautrix-gvoice`, `mautrix-linkedin`, `mautrix-meta-instagram`, `mautrix-meta-messenger`, `mautrix-signal`, `mautrix-slack`, `mautrix-telegram`, `mautrix-twitter` and `mautrix-whatsapp`. To enable it for a bridge, add the following configuration to your `vars.yml` file:
+
+```yaml
+matrix_bridge_mautrix_SERVICENAME_direct_media_enabled: true
+matrix_bridge_mautrix_SERVICENAME_direct_media_server_name: SERVICENAME-media.example.com
+```
+
+The server name defaults to `<bridge>-media.<your base domain>` (for example `discord-media.example.com`). Point that hostname at your server through DNS. When you use the playbook-managed Traefik, the playbook also creates the router that sends the hostname to the bridge, so the DNS record is the only manual step. With another reverse proxy, proxy the hostname to the bridge's appservice port yourself.
+
+All bridges share one direct media signing key, derived from `matrix_homeserver_generic_secret_key`. To use another key, set `matrix_bridges_direct_media_server_key` to a key in the format used by Synapse's `.signing.key` file (`ed25519 KEY_ID BASE64_SEED`).
+
+Keep `matrix_homeserver_generic_secret_key` a strong random value: the bridge publishes the public half of the derived key, so a weak generic secret can be tested offline against it. Changing `matrix_homeserver_generic_secret_key` or `matrix_bridges_direct_media_server_key` after media has been bridged invalidates the `mxc://` links already written to rooms.
+
+The other bridges that have a `direct_media` block in their configuration (`mautrix-bluesky`, `mautrix-gmessages`, `beeper-line` and `steam`) do not support direct media in their current versions and exit at startup if it is enabled.
 
 ### Enable relay mode (optional)
 

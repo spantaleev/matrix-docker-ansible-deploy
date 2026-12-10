@@ -105,6 +105,15 @@ matrix_bridge_mautrix_signal_container_labels_exposure_traefik_entrypoints: "{{ 
 matrix_bridge_mautrix_signal_container_labels_exposure_traefik_tls: "{{ matrix_bridge_mautrix_signal_container_labels_exposure_traefik_entrypoints != 'web' }}"
 matrix_bridge_mautrix_signal_container_labels_exposure_traefik_tls_certResolver: "{{ matrix_bridge_mautrix_signal_container_labels_traefik_tls_certResolver }}"  # noqa var-naming
 
+# Controls whether labels will be added that expose the bridge's direct media endpoints
+# (media from the remote network, served by the bridge itself) at `https://<direct_media_server_name>`.
+matrix_bridge_mautrix_signal_container_labels_direct_media_enabled: "{{ matrix_bridge_mautrix_signal_direct_media_enabled }}"
+matrix_bridge_mautrix_signal_container_labels_direct_media_traefik_rule: "Host(`{{ matrix_bridge_mautrix_signal_direct_media_server_name }}`)"
+matrix_bridge_mautrix_signal_container_labels_direct_media_traefik_priority: 0
+matrix_bridge_mautrix_signal_container_labels_direct_media_traefik_entrypoints: "{{ matrix_bridge_mautrix_signal_container_labels_traefik_entrypoints }}"
+matrix_bridge_mautrix_signal_container_labels_direct_media_traefik_tls: "{{ matrix_bridge_mautrix_signal_container_labels_traefik_entrypoints != 'web' }}"
+matrix_bridge_mautrix_signal_container_labels_direct_media_traefik_tls_certResolver: "{{ matrix_bridge_mautrix_signal_container_labels_traefik_tls_certResolver }}"  # noqa var-naming
+
 # matrix_bridge_mautrix_signal_container_labels_additional_labels contains a multiline string with additional labels to add to the container label file.
 # See `../templates/labels.j2` for details.
 #
@@ -259,6 +268,11 @@ matrix_bridge_mautrix_signal_registration: "{{ matrix_bridge_mautrix_signal_regi
 matrix_bridge_mautrix_signal_bridge_encryption_allow: "{{ matrix_bridges_encryption_enabled }}"
 matrix_bridge_mautrix_signal_bridge_encryption_default: "{{ matrix_bridges_encryption_default }}"
 matrix_bridge_mautrix_signal_bridge_encryption_key_sharing_allow: "{{ matrix_bridge_mautrix_signal_bridge_encryption_allow }}"
+
+# Direct media (https://docs.mau.fi/bridges/go/discord/direct-media.html)
+matrix_bridge_mautrix_signal_direct_media_enabled: false
+matrix_bridge_mautrix_signal_direct_media_server_name: "signal-media.{{ matrix_domain }}"
+matrix_bridge_mautrix_signal_direct_media_server_key: "{{ matrix_bridges_direct_media_server_key }}"
 
 matrix_bridge_mautrix_signal_bridge_personal_filtering_spaces: true
 

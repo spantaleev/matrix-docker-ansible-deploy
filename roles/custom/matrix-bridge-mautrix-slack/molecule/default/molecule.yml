@@ -29,6 +29,10 @@ provisioner:
       all:
         matrix_bridge_mautrix_slack_container_network: mautrix-slack-molecule
 
+        # Direct media stays on so converge and the scenario's start assertions prove
+        # the pinned connector implements `bridgev2.DirectMediableNetwork`.
+        matrix_bridge_mautrix_slack_direct_media_enabled: true
+
         # The stub prepare.yml starts is not a real homeserver, and the scenario carries
         # no Slack token, credentials, or workspace. Logged out is the intended boundary.
         matrix_bridge_mautrix_slack_homeserver_address: http://matrix.molecule.local:8008

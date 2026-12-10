@@ -305,11 +305,11 @@ public_media:
 # More details can be found at https://docs.mau.fi/bridges/go/discord/direct-media.html
 direct_media:
     # Should custom mxc:// URIs be used instead of reuploading media?
-    enabled: false
+    enabled: {{ matrix_bridge_mautrix_meta_messenger_direct_media_enabled | to_json }}
     # The server name to use for the custom mxc:// URIs.
     # This server name will effectively be a real Matrix server, it just won't implement anything other than media.
     # You must either set up .well-known delegation from this domain to the bridge, or proxy the domain directly to the bridge.
-    server_name: media.example.com
+    server_name: {{ matrix_bridge_mautrix_meta_messenger_direct_media_server_name | to_json }}
     # Optionally a custom .well-known response. This defaults to `server_name:443`
     well_known_response:
     # Optionally specify a custom prefix for the media ID part of the MXC URI.
@@ -321,7 +321,7 @@ direct_media:
     allow_proxy: true
     # Matrix server signing key to make the federation tester pass, same format as synapse's .signing.key file.
     # This key is also used to sign the mxc:// URIs to ensure only the bridge can generate them.
-    server_key: ""
+    server_key: {{ matrix_bridge_mautrix_meta_messenger_direct_media_server_key | to_json }}
 
 # Settings for backfilling messages.
 # Note that the exact way settings are applied depends on the network connector.

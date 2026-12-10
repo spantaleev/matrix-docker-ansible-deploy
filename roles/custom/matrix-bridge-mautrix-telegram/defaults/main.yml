@@ -86,6 +86,15 @@ matrix_bridge_mautrix_telegram_container_labels_exposure_traefik_entrypoints: "{
 matrix_bridge_mautrix_telegram_container_labels_exposure_traefik_tls: "{{ matrix_bridge_mautrix_telegram_container_labels_exposure_traefik_entrypoints != 'web' }}"
 matrix_bridge_mautrix_telegram_container_labels_exposure_traefik_tls_certResolver: "{{ matrix_bridge_mautrix_telegram_container_labels_traefik_tls_certResolver }}"  # noqa var-naming
 
+# Controls whether labels will be added that expose the bridge's direct media endpoints
+# (media from the remote network, served by the bridge itself) at `https://<direct_media_server_name>`.
+matrix_bridge_mautrix_telegram_container_labels_direct_media_enabled: "{{ matrix_bridge_mautrix_telegram_direct_media_enabled }}"
+matrix_bridge_mautrix_telegram_container_labels_direct_media_traefik_rule: "Host(`{{ matrix_bridge_mautrix_telegram_direct_media_server_name }}`)"
+matrix_bridge_mautrix_telegram_container_labels_direct_media_traefik_priority: 0
+matrix_bridge_mautrix_telegram_container_labels_direct_media_traefik_entrypoints: "{{ matrix_bridge_mautrix_telegram_container_labels_traefik_entrypoints }}"
+matrix_bridge_mautrix_telegram_container_labels_direct_media_traefik_tls: "{{ matrix_bridge_mautrix_telegram_container_labels_traefik_entrypoints != 'web' }}"
+matrix_bridge_mautrix_telegram_container_labels_direct_media_traefik_tls_certResolver: "{{ matrix_bridge_mautrix_telegram_container_labels_traefik_tls_certResolver }}"  # noqa var-naming
+
 # matrix_bridge_mautrix_telegram_container_labels_additional_labels contains a multiline string with additional labels to add to the container label file.
 # See `../templates/labels.j2` for details.
 #
@@ -206,6 +215,11 @@ matrix_bridge_mautrix_telegram_bridge_encryption_key_sharing_allow: "{{ matrix_b
 # This pickle key value is backward-compatible with the legacy (Python) bridge.
 # See: https://mau.dev/mautrix/telegram/-/blob/v0.2604.0/cmd/mautrix-telegram/legacymigrate.go
 matrix_bridge_mautrix_telegram_bridge_encryption_pickle_key: mautrix.bridge.e2ee
+
+# Direct media (https://docs.mau.fi/bridges/go/discord/direct-media.html)
+matrix_bridge_mautrix_telegram_direct_media_enabled: false
+matrix_bridge_mautrix_telegram_direct_media_server_name: "telegram-media.{{ matrix_domain }}"
+matrix_bridge_mautrix_telegram_direct_media_server_key: "{{ matrix_bridges_direct_media_server_key }}"
 
 matrix_bridge_mautrix_telegram_bridge_personal_filtering_spaces: true
 
