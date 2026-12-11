@@ -15,7 +15,7 @@ The Matrix RTC stack is a set of supporting components ([LiveKit Server](configu
 
 ## Prerequisites
 
-- A homeserver with MatrixRTC support, such as [Synapse](configuring-playbook-synapse.md) or [Tuwunel](configuring-playbook-tuwunel.md). On both, the playbook enables the [stable MatrixRTC transport](configuring-playbook-livekit-jwt-service.md#stable-matrixrtc-transport) automatically.
+- [Synapse](configuring-playbook-synapse.md) or [Tuwunel](configuring-playbook-tuwunel.md) as your homeserver. Other homeserver implementations (Conduit, Continuwuity, Dendrite) are not supported, because they lack features that [LiveKit JWT Service](configuring-playbook-livekit-jwt-service.md) requires. On both supported homeservers, the playbook enables the [stable MatrixRTC transport](configuring-playbook-livekit-jwt-service.md#stable-matrixrtc-transport) automatically.
 - A [LiveKit Server](configuring-playbook-livekit-server.md) (automatically installed when [Element Call or the Matrix RTC stack is enabled](configuring-playbook-element-call.md#decide-between-element-call-vs-just-the-matrix-rtc-stack))
 - The [LiveKit JWT Service](configuring-playbook-livekit-jwt-service.md) (automatically installed when [Element Call or the Matrix RTC stack is enabled](configuring-playbook-element-call.md#decide-between-element-call-vs-just-the-matrix-rtc-stack))
 - A client compatible with Element Call. As of 2025-03-15, that's just [Element Web](configuring-playbook-client-element-web.md) and the Element X mobile clients (iOS and Android).

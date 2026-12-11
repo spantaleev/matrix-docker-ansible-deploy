@@ -6,6 +6,15 @@
 
 ---
 
+- name: Fail if LiveKit JWT Service is enabled for an unsupported homeserver
+  ansible.builtin.fail:
+    msg: >-
+      LiveKit JWT Service (part of the Matrix RTC stack) can only be used with the Synapse and Tuwunel homeserver implementations.
+      Since v0.11.0, it only runs as an application service and needs homeserver features (MSC4502 and MSC4512) which are not available on your homeserver (`matrix_homeserver_implementation: {{ matrix_homeserver_implementation }}`).
+      Audio/video calls via Element Call will not work on this server.
+      To proceed, remove `matrix_rtc_enabled`, `matrix_element_call_enabled` and `matrix_livekit_jwt_service_enabled` from your vars.yml file (or set them to `false`), then run `just setup-all`.
+  when: "matrix_homeserver_implementation not in ['synapse', 'tuwunel']"
+
 - name: (Deprecation) Catch and report renamed LiveKit JWT Service settings
   ansible.builtin.fail:
     msg: >-
