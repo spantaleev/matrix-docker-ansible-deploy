@@ -33,3 +33,20 @@
     - {'name': 'matrix_livekit_jwt_service_appservice_registration_as_token', when: "{{ matrix_livekit_jwt_service_appservice_enabled }}"}
     - {'name': 'matrix_livekit_jwt_service_appservice_registration_hs_token', when: "{{ matrix_livekit_jwt_service_appservice_enabled }}"}
     - {'name': 'matrix_livekit_jwt_service_appservice_registration_sender_localpart', when: "{{ matrix_livekit_jwt_service_appservice_enabled }}"}
+
+# When only installing the homeserver, the registration file it mounts needs to already exist.
+- when:
+    - matrix_livekit_jwt_service_appservice_enabled | bool
+    - ansible_run_tags | intersect(['all', 'setup-all', 'install-all', 'setup-livekit-jwt-service', 'install-livekit-jwt-service']) | length == 0
+  block:
+    - name: Check if the LiveKit JWT Service application service registration exists
+      ansible.builtin.stat:
+        path: "{{ matrix_livekit_jwt_service_appservice_registration_path }}"
+      register: matrix_livekit_jwt_service_appservice_registration_stat
+
+    - name: Fail if the LiveKit JWT Service application service registration does not exist
+      ansible.builtin.fail:
+        msg: >-
+          The homeserver needs the LiveKit JWT Service registration file (`{{ matrix_livekit_jwt_service_appservice_registration_path }}`), which does not exist yet.
+          Run a full installation first (`just install-all` or `just setup-all`).
+      when: not matrix_livekit_jwt_service_appservice_registration_stat.stat.exists

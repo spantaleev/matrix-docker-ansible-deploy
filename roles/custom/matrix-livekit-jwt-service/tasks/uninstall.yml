@@ -25,7 +25,4 @@
         path: "{{ devture_systemd_docker_base_systemd_path }}/matrix-livekit-jwt-service.service"
         state: absent
 
-    - name: Ensure LiveKit JWT Service paths don't exist
-      ansible.builtin.file:
-        path: "{{ matrix_livekit_jwt_service_base_path }}"
-        state: absent
+# The service's files are kept, because the homeserver may still be mounting the registration file.

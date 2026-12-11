@@ -6,15 +6,33 @@
 
 ---
 
+# Besides the usual tags, this also runs when only installing the homeserver,
+# because the homeserver mounts the registration file and would not start without it.
+- tags:
+    - setup-all
+    - setup-livekit-jwt-service
+    - setup-synapse
+    - setup-dendrite
+    - setup-conduit
+    - setup-continuwuity
+    - setup-tuwunel
+    - install-all
+    - install-livekit-jwt-service
+    - install-synapse
+    - install-dendrite
+    - install-conduit
+    - install-continuwuity
+    - install-tuwunel
+  block:
+    - when: matrix_livekit_jwt_service_enabled | bool
+      ansible.builtin.include_tasks: "{{ role_path }}/tasks/validate_config.yml"
+
 - tags:
     - setup-all
     - setup-livekit-jwt-service
     - install-all
     - install-livekit-jwt-service
   block:
-    - when: matrix_livekit_jwt_service_enabled | bool
-      ansible.builtin.include_tasks: "{{ role_path }}/tasks/validate_config.yml"
-
     - when: matrix_livekit_jwt_service_enabled | bool
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/install.yml"
 
