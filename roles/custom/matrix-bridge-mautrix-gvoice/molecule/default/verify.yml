@@ -295,7 +295,7 @@
           - "'traefik.http.routers.matrix-mautrix-gvoice-exposure.entrypoints=web' in mautrix_gvoice_labels_rendered"
           - "'traefik.http.routers.matrix-mautrix-gvoice-exposure.tls=false' in mautrix_gvoice_labels_rendered"
           - "'traefik.http.services.matrix-mautrix-gvoice-direct-media.loadbalancer.server.port=8080' in mautrix_gvoice_labels_rendered"
-          - "'traefik.http.routers.matrix-mautrix-gvoice-direct-media.rule=Host(`gvoice-media.molecule.local`)' in mautrix_gvoice_labels_rendered"
+          - "'traefik.http.routers.matrix-mautrix-gvoice-direct-media.rule=Host(`gvoice-media.molecule.local`) && (Path(`/.well-known/matrix/server`) || PathPrefix(`/_matrix/federation/`) || PathPrefix(`/_matrix/key/`) || PathPrefix(`/_matrix/client/v1/media/`))' in mautrix_gvoice_labels_rendered"
           - "'traefik.http.routers.matrix-mautrix-gvoice-direct-media.service=matrix-mautrix-gvoice-direct-media' in mautrix_gvoice_labels_rendered"
           - "'molecule.gvoice.coverage=enabled' in mautrix_gvoice_labels_rendered"
         fail_msg: "The rendered labels do not carry the scenario's exposure configuration"

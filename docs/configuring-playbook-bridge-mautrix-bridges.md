@@ -82,7 +82,15 @@ matrix_bridge_mautrix_SERVICENAME_direct_media_enabled: true
 matrix_bridge_mautrix_SERVICENAME_direct_media_server_name: SERVICENAME-media.example.com
 ```
 
-The server name defaults to `<bridge>-media.<your base domain>` (for example `discord-media.example.com`). Point that hostname at your server through DNS. When you use the playbook-managed Traefik, the playbook also creates the router that sends the hostname to the bridge, so the DNS record is the only manual step. With another reverse proxy, proxy the hostname to the bridge's appservice port yourself.
+The server name defaults to `<bridge>-media.<your base domain>` (for example `discord-media.example.com`). Point that hostname at your server through DNS. When you use the playbook-managed Traefik, the playbook also creates the router that sends the hostname to the bridge, so the DNS record is the only manual step. With another reverse proxy, proxy these paths on the hostname to the bridge's appservice port yourself:
+
+- `/.well-known/matrix/server`
+- `/_matrix/federation/`
+- `/_matrix/key/`
+- `/_matrix/client/v1/media/`
+- `/_matrix/media/` (only for `mautrix-discord`)
+
+Do not proxy the whole hostname, because the same port also serves private endpoints such as the bridge's provisioning API.
 
 All bridges share one direct media signing key, derived from `matrix_homeserver_generic_secret_key`. To use another key, set `matrix_bridges_direct_media_server_key` to a key in the format used by Synapse's `.signing.key` file (`ed25519 KEY_ID BASE64_SEED`).
 

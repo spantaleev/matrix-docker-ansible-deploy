@@ -104,7 +104,10 @@ matrix_bridge_mautrix_discord_container_labels_avatar_proxy_traefik_tls_certReso
 # Controls whether labels will be added that expose the bridge's direct media endpoints
 # (media from the remote network, served by the bridge itself) at `https://<direct_media_server_name>`.
 matrix_bridge_mautrix_discord_container_labels_direct_media_enabled: "{{ matrix_bridge_mautrix_discord_direct_media_enabled }}"
-matrix_bridge_mautrix_discord_container_labels_direct_media_traefik_rule: "Host(`{{ matrix_bridge_mautrix_discord_direct_media_server_name }}`)"
+# Only the paths that direct media needs are exposed.
+# The same port also serves private endpoints (appservice transactions, the provisioning API).
+# `/_matrix/media/` covers the legacy media endpoints, which only this bridge serves.
+matrix_bridge_mautrix_discord_container_labels_direct_media_traefik_rule: "Host(`{{ matrix_bridge_mautrix_discord_direct_media_server_name }}`) && (Path(`/.well-known/matrix/server`) || PathPrefix(`/_matrix/federation/`) || PathPrefix(`/_matrix/key/`) || PathPrefix(`/_matrix/client/v1/media/`) || PathPrefix(`/_matrix/media/`))"
 matrix_bridge_mautrix_discord_container_labels_direct_media_traefik_priority: 0
 matrix_bridge_mautrix_discord_container_labels_direct_media_traefik_entrypoints: "{{ matrix_bridge_mautrix_discord_container_labels_traefik_entrypoints }}"
 matrix_bridge_mautrix_discord_container_labels_direct_media_traefik_tls: "{{ matrix_bridge_mautrix_discord_container_labels_traefik_entrypoints != 'web' }}"
