@@ -274,7 +274,9 @@ matrix_bridge_mautrix_signal_bridge_encryption_key_sharing_allow: "{{ matrix_bri
 # Direct media (https://docs.mau.fi/bridges/go/discord/direct-media.html)
 matrix_bridge_mautrix_signal_direct_media_enabled: false
 matrix_bridge_mautrix_signal_direct_media_server_name: "signal-media.{{ matrix_domain }}"
-matrix_bridge_mautrix_signal_direct_media_server_key: "{{ matrix_bridges_direct_media_server_key }}"
+# The bridge's signing key, in the format of Synapse's `.signing.key` file (`ed25519 KEY_ID BASE64_SEED`).
+# Required when direct media is enabled. Changing it breaks the `mxc://` URIs already sent to rooms.
+matrix_bridge_mautrix_signal_direct_media_server_key: ''
 
 matrix_bridge_mautrix_signal_bridge_personal_filtering_spaces: true
 

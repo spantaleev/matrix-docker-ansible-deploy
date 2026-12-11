@@ -92,9 +92,9 @@ The server name defaults to `<bridge>-media.<your base domain>` (for example `di
 
 Do not proxy the whole hostname, because the same port also serves private endpoints such as the bridge's provisioning API.
 
-All bridges share one direct media signing key, derived from `matrix_homeserver_generic_secret_key`. To use another key, set `matrix_bridges_direct_media_server_key` to a key in the format used by Synapse's `.signing.key` file (`ed25519 KEY_ID BASE64_SEED`).
+Each bridge has its own direct media signing key, derived from `matrix_homeserver_generic_secret_key`. To use another key, set `matrix_bridge_mautrix_SERVICENAME_direct_media_server_key` to a key in the format used by Synapse's `.signing.key` file (`ed25519 KEY_ID BASE64_SEED`).
 
-Keep `matrix_homeserver_generic_secret_key` a strong random value: the bridge publishes the public half of the derived key, so a weak generic secret can be tested offline against it. Changing `matrix_homeserver_generic_secret_key` or `matrix_bridges_direct_media_server_key` after media has been bridged invalidates the `mxc://` links already written to rooms.
+Keep `matrix_homeserver_generic_secret_key` a strong random value: the bridge publishes the public half of its derived key, so a weak generic secret can be tested offline against it. Changing `matrix_homeserver_generic_secret_key` or a bridge's `_direct_media_server_key` after media has been bridged invalidates the `mxc://` links already written to rooms.
 
 The other bridges that have a `direct_media` block in their configuration (`mautrix-bluesky`, `mautrix-gmessages`, `beeper-line` and `steam`) do not support direct media in their current versions and exit at startup if it is enabled.
 

@@ -200,7 +200,9 @@ matrix_bridge_mautrix_gvoice_bridge_encryption_pickle_key: mautrix.bridge.e2ee
 # Direct media (https://docs.mau.fi/bridges/go/discord/direct-media.html)
 matrix_bridge_mautrix_gvoice_direct_media_enabled: false
 matrix_bridge_mautrix_gvoice_direct_media_server_name: "gvoice-media.{{ matrix_domain }}"
-matrix_bridge_mautrix_gvoice_direct_media_server_key: "{{ matrix_bridges_direct_media_server_key }}"
+# The bridge's signing key, in the format of Synapse's `.signing.key` file (`ed25519 KEY_ID BASE64_SEED`).
+# Required when direct media is enabled. Changing it breaks the `mxc://` URIs already sent to rooms.
+matrix_bridge_mautrix_gvoice_direct_media_server_key: ''
 
 matrix_bridge_mautrix_gvoice_network_displayname_template: "{% raw %}{{ or .Contact.Name .Name }}{% endraw %}"
 matrix_bridge_mautrix_gvoice_appservice_username_template: "{% raw %}gvoice_{{.}}{% endraw %}"

@@ -262,7 +262,9 @@ matrix_bridge_mautrix_slack_bridge_encryption_pickle_key: maunium.net/go/mautrix
 # Direct media (https://docs.mau.fi/bridges/go/discord/direct-media.html)
 matrix_bridge_mautrix_slack_direct_media_enabled: false
 matrix_bridge_mautrix_slack_direct_media_server_name: "slack-media.{{ matrix_domain }}"
-matrix_bridge_mautrix_slack_direct_media_server_key: "{{ matrix_bridges_direct_media_server_key }}"
+# The bridge's signing key, in the format of Synapse's `.signing.key` file (`ed25519 KEY_ID BASE64_SEED`).
+# Required when direct media is enabled. Changing it breaks the `mxc://` URIs already sent to rooms.
+matrix_bridge_mautrix_slack_direct_media_server_key: ''
 
 matrix_bridge_mautrix_slack_provisioning_shared_secret: ''
 matrix_bridge_mautrix_slack_public_media_signing_key: ''
