@@ -1785,6 +1785,7 @@ matrix_bridge_mautrix_discord_bridge_login_shared_secret_map_auto: |-
 matrix_bridge_mautrix_discord_database_engine: "{{ 'postgres' if postgres_enabled else 'sqlite' }}"
 matrix_bridge_mautrix_discord_database_hostname: "{{ postgres_connection_hostname if postgres_enabled else '' }}"
 matrix_bridge_mautrix_discord_database_password: "{{ (matrix_homeserver_generic_secret_key + ':maudiscord.db') | hash('sha512') | to_uuid }}"
+matrix_bridge_mautrix_discord_direct_media_server_key: "ed25519 a_dm {{ ((matrix_homeserver_generic_secret_key + ':mau.discord.dmed') | hash('sha512'))[:32] | b64encode | regex_replace('=+$', '') }}"
 
 ######################################################################
 #
@@ -1854,6 +1855,7 @@ matrix_bridge_mautrix_slack_database_password: "{{ (matrix_homeserver_generic_se
 
 matrix_bridge_mautrix_slack_provisioning_shared_secret: "{{ (matrix_homeserver_generic_secret_key + ':mau.slack.prov') | hash('sha512') | to_uuid }}"
 matrix_bridge_mautrix_slack_public_media_signing_key: "{{ (matrix_homeserver_generic_secret_key + ':mau.slack.pmed') | hash('sha512') | to_uuid }}"
+matrix_bridge_mautrix_slack_direct_media_server_key: "ed25519 a_dm {{ ((matrix_homeserver_generic_secret_key + ':mau.slack.dmed') | hash('sha512'))[:32] | b64encode | regex_replace('=+$', '') }}"
 
 matrix_bridge_mautrix_slack_scheme: "{{ 'https' if matrix_playbook_ssl_enabled else 'http' }}"
 matrix_bridge_mautrix_slack_exposure_enabled: "{{ matrix_bridges_exposure_enabled }}"
@@ -2010,6 +2012,7 @@ matrix_bridge_mautrix_signal_database_password: "{{ (matrix_homeserver_generic_s
 
 matrix_bridge_mautrix_signal_provisioning_shared_secret: "{{ (matrix_homeserver_generic_secret_key + ':mau.signal.prov') | hash('sha512') | to_uuid }}"
 matrix_bridge_mautrix_signal_public_media_signing_key: "{{ (matrix_homeserver_generic_secret_key + ':mau.signal.pmed') | hash('sha512') | to_uuid }}"
+matrix_bridge_mautrix_signal_direct_media_server_key: "ed25519 a_dm {{ ((matrix_homeserver_generic_secret_key + ':mau.signal.dmed') | hash('sha512'))[:32] | b64encode | regex_replace('=+$', '') }}"
 
 ######################################################################
 #
@@ -2062,6 +2065,7 @@ matrix_bridge_mautrix_meta_messenger_homeserver_address: "{{ matrix_addons_homes
 
 matrix_bridge_mautrix_meta_messenger_homeserver_token: "{{ (matrix_homeserver_generic_secret_key + ':mau.meta.fb.hs') | hash('sha512') | to_uuid }}"
 matrix_bridge_mautrix_meta_messenger_provisioning_shared_secret: "{{ (matrix_homeserver_generic_secret_key + ':mau.meta.fb.prov') | hash('sha512') | to_uuid }}"
+matrix_bridge_mautrix_meta_messenger_direct_media_server_key: "ed25519 a_dm {{ ((matrix_homeserver_generic_secret_key + ':mau.meta.messenger.dmed') | hash('sha512'))[:32] | b64encode | regex_replace('=+$', '') }}"
 
 matrix_bridge_mautrix_meta_messenger_homeserver_async_media: "{{ matrix_homeserver_implementation in ['synapse'] }}"
 
@@ -2137,6 +2141,7 @@ matrix_bridge_mautrix_meta_instagram_homeserver_address: "{{ matrix_addons_homes
 
 matrix_bridge_mautrix_meta_instagram_homeserver_token: "{{ (matrix_homeserver_generic_secret_key + ':mau.meta.ig.hs') | hash('sha512') | to_uuid }}"
 matrix_bridge_mautrix_meta_instagram_provisioning_shared_secret: "{{ (matrix_homeserver_generic_secret_key + ':mau.meta.ig.prov') | hash('sha512') | to_uuid }}"
+matrix_bridge_mautrix_meta_instagram_direct_media_server_key: "ed25519 a_dm {{ ((matrix_homeserver_generic_secret_key + ':mau.meta.instagram.dmed') | hash('sha512'))[:32] | b64encode | regex_replace('=+$', '') }}"
 
 matrix_bridge_mautrix_meta_instagram_homeserver_async_media: "{{ matrix_homeserver_implementation in ['synapse'] }}"
 
@@ -2214,6 +2219,7 @@ matrix_bridge_mautrix_telegram_homeserver_token: "{{ (matrix_homeserver_generic_
 matrix_bridge_mautrix_telegram_homeserver_async_media: "{{ matrix_homeserver_implementation in ['synapse'] }}"
 
 matrix_bridge_mautrix_telegram_provisioning_shared_secret: "{{ (matrix_homeserver_generic_secret_key + ':mau.telegram.prov') | hash('sha512') | to_uuid }}"
+matrix_bridge_mautrix_telegram_direct_media_server_key: "ed25519 a_dm {{ ((matrix_homeserver_generic_secret_key + ':mau.telegram.dmed') | hash('sha512'))[:32] | b64encode | regex_replace('=+$', '') }}"
 
 matrix_bridge_mautrix_telegram_double_puppet_secrets_auto: |-
   {{
@@ -2286,6 +2292,7 @@ matrix_bridge_mautrix_twitter_homeserver_token: "{{ (matrix_homeserver_generic_s
 matrix_bridge_mautrix_twitter_homeserver_async_media: "{{ matrix_homeserver_implementation in ['synapse'] }}"
 
 matrix_bridge_mautrix_twitter_provisioning_shared_secret: "{{ (matrix_homeserver_generic_secret_key + ':mau.twit.prov') | hash('sha512') | to_uuid }}"
+matrix_bridge_mautrix_twitter_direct_media_server_key: "ed25519 a_dm {{ ((matrix_homeserver_generic_secret_key + ':mau.twitter.dmed') | hash('sha512'))[:32] | b64encode | regex_replace('=+$', '') }}"
 
 matrix_bridge_mautrix_twitter_double_puppet_secrets_auto: |-
   {{
@@ -2426,6 +2433,7 @@ matrix_bridge_mautrix_gvoice_homeserver_address: "{{ matrix_addons_homeserver_cl
 matrix_bridge_mautrix_gvoice_homeserver_token: "{{ (matrix_homeserver_generic_secret_key + ':gvoice.hs.token') | hash('sha512') | to_uuid }}"
 
 matrix_bridge_mautrix_gvoice_provisioning_shared_secret: "{{ (matrix_homeserver_generic_secret_key + ':gvoice.prov') | hash('sha512') | to_uuid }}"
+matrix_bridge_mautrix_gvoice_direct_media_server_key: "ed25519 a_dm {{ ((matrix_homeserver_generic_secret_key + ':mau.gvoice.dmed') | hash('sha512'))[:32] | b64encode | regex_replace('=+$', '') }}"
 
 matrix_bridge_mautrix_gvoice_homeserver_async_media: "{{ matrix_homeserver_implementation in ['synapse'] }}"
 
@@ -2498,6 +2506,7 @@ matrix_bridge_mautrix_linkedin_homeserver_address: "{{ matrix_addons_homeserver_
 matrix_bridge_mautrix_linkedin_homeserver_token: "{{ (matrix_homeserver_generic_secret_key + ':linkedin.hs.token') | hash('sha512') | to_uuid }}"
 
 matrix_bridge_mautrix_linkedin_provisioning_shared_secret: "{{ (matrix_homeserver_generic_secret_key + ':linkedin.prov') | hash('sha512') | to_uuid }}"
+matrix_bridge_mautrix_linkedin_direct_media_server_key: "ed25519 a_dm {{ ((matrix_homeserver_generic_secret_key + ':mau.linkedin.dmed') | hash('sha512'))[:32] | b64encode | regex_replace('=+$', '') }}"
 
 matrix_bridge_mautrix_linkedin_homeserver_async_media: "{{ matrix_homeserver_implementation in ['synapse'] }}"
 
@@ -2677,6 +2686,7 @@ matrix_bridge_mautrix_whatsapp_appservice_token: "{{ (matrix_homeserver_generic_
 matrix_bridge_mautrix_whatsapp_homeserver_address: "{{ matrix_addons_homeserver_client_api_url }}"
 matrix_bridge_mautrix_whatsapp_homeserver_token: "{{ (matrix_homeserver_generic_secret_key + ':wa.hs.token') | hash('sha512') | to_uuid }}"
 matrix_bridge_mautrix_whatsapp_provisioning_shared_secret: "{{ (matrix_homeserver_generic_secret_key + ':wa.prov') | hash('sha512') | to_uuid }}"
+matrix_bridge_mautrix_whatsapp_direct_media_server_key: "ed25519 a_dm {{ ((matrix_homeserver_generic_secret_key + ':mau.whatsapp.dmed') | hash('sha512'))[:32] | b64encode | regex_replace('=+$', '') }}"
 
 matrix_bridge_mautrix_whatsapp_homeserver_async_media: "{{ matrix_homeserver_implementation in ['synapse'] }}"
 

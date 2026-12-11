@@ -86,6 +86,17 @@ matrix_bridge_mautrix_whatsapp_container_labels_exposure_traefik_entrypoints: "{
 matrix_bridge_mautrix_whatsapp_container_labels_exposure_traefik_tls: "{{ matrix_bridge_mautrix_whatsapp_container_labels_exposure_traefik_entrypoints != 'web' }}"
 matrix_bridge_mautrix_whatsapp_container_labels_exposure_traefik_tls_certResolver: "{{ matrix_bridge_mautrix_whatsapp_container_labels_traefik_tls_certResolver }}"  # noqa var-naming
 
+# Controls whether labels will be added that expose the bridge's direct media endpoints
+# (media from the remote network, served by the bridge itself) at `https://<direct_media_server_name>`.
+matrix_bridge_mautrix_whatsapp_container_labels_direct_media_enabled: "{{ matrix_bridge_mautrix_whatsapp_direct_media_enabled }}"
+# Only the paths that direct media needs are exposed.
+# The same port also serves private endpoints (appservice transactions, the provisioning API).
+matrix_bridge_mautrix_whatsapp_container_labels_direct_media_traefik_rule: "Host(`{{ matrix_bridge_mautrix_whatsapp_direct_media_server_name }}`) && (Path(`/.well-known/matrix/server`) || PathPrefix(`/_matrix/federation/`) || PathPrefix(`/_matrix/key/`) || PathPrefix(`/_matrix/client/v1/media/`))"
+matrix_bridge_mautrix_whatsapp_container_labels_direct_media_traefik_priority: 0
+matrix_bridge_mautrix_whatsapp_container_labels_direct_media_traefik_entrypoints: "{{ matrix_bridge_mautrix_whatsapp_container_labels_traefik_entrypoints }}"
+matrix_bridge_mautrix_whatsapp_container_labels_direct_media_traefik_tls: "{{ matrix_bridge_mautrix_whatsapp_container_labels_direct_media_traefik_entrypoints != 'web' }}"
+matrix_bridge_mautrix_whatsapp_container_labels_direct_media_traefik_tls_certResolver: "{{ matrix_bridge_mautrix_whatsapp_container_labels_traefik_tls_certResolver }}"  # noqa var-naming
+
 # matrix_bridge_mautrix_whatsapp_container_labels_additional_labels contains a multiline string with additional labels to add to the container label file.
 # See `../templates/labels.j2` for details.
 #
@@ -203,6 +214,13 @@ matrix_bridge_mautrix_whatsapp_bridge_encryption_key_sharing_allow: "{{ matrix_b
 # This pickle key value is backward-compatible with the old bridge.
 # See: https://github.com/mautrix/whatsapp/blob/v0.11.0/cmd/mautrix-whatsapp/legacymigrate.go#L44
 matrix_bridge_mautrix_whatsapp_bridge_encryption_pickle_key: maunium.net/go/mautrix-whatsapp
+
+# Direct media (https://docs.mau.fi/bridges/go/discord/direct-media.html)
+matrix_bridge_mautrix_whatsapp_direct_media_enabled: false
+matrix_bridge_mautrix_whatsapp_direct_media_server_name: "whatsapp-media.{{ matrix_domain }}"
+# The bridge's signing key, in the format of Synapse's `.signing.key` file (`ed25519 KEY_ID BASE64_SEED`).
+# Required when direct media is enabled. Changing it breaks the `mxc://` URIs already sent to rooms.
+matrix_bridge_mautrix_whatsapp_direct_media_server_key: ''
 
 matrix_bridge_mautrix_whatsapp_bridge_personal_filtering_spaces: true
 matrix_bridge_mautrix_whatsapp_bridge_enable_status_broadcast: true

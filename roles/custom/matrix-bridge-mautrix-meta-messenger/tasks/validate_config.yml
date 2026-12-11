@@ -17,6 +17,8 @@
     - {'name': 'matrix_bridge_mautrix_meta_messenger_homeserver_address', when: true}
     - {'name': 'matrix_bridge_mautrix_meta_messenger_database_hostname', when: "{{ matrix_bridge_mautrix_meta_messenger_database_engine == 'postgres' }}"}
     - {'name': 'matrix_bridge_mautrix_meta_messenger_database_password', when: "{{ matrix_bridge_mautrix_meta_messenger_database_engine == 'postgres' }}"}
+    - {'name': 'matrix_bridge_mautrix_meta_messenger_direct_media_server_name', 'when': "{{ matrix_bridge_mautrix_meta_messenger_direct_media_enabled }}"}
+    - {'name': 'matrix_bridge_mautrix_meta_messenger_direct_media_server_key', 'when': "{{ matrix_bridge_mautrix_meta_messenger_direct_media_enabled }}"}
 
 - name: (Deprecation) Catch and report renamed mautrix-meta-messenger variables
   ansible.builtin.fail:

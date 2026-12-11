@@ -76,6 +76,17 @@ matrix_bridge_mautrix_linkedin_container_labels_exposure_traefik_entrypoints: "{
 matrix_bridge_mautrix_linkedin_container_labels_exposure_traefik_tls: "{{ matrix_bridge_mautrix_linkedin_container_labels_exposure_traefik_entrypoints != 'web' }}"
 matrix_bridge_mautrix_linkedin_container_labels_exposure_traefik_tls_certResolver: "{{ matrix_bridge_mautrix_linkedin_container_labels_traefik_tls_certResolver }}"  # noqa var-naming
 
+# Controls whether labels will be added that expose the bridge's direct media endpoints
+# (media from the remote network, served by the bridge itself) at `https://<direct_media_server_name>`.
+matrix_bridge_mautrix_linkedin_container_labels_direct_media_enabled: "{{ matrix_bridge_mautrix_linkedin_direct_media_enabled }}"
+# Only the paths that direct media needs are exposed.
+# The same port also serves private endpoints (appservice transactions, the provisioning API).
+matrix_bridge_mautrix_linkedin_container_labels_direct_media_traefik_rule: "Host(`{{ matrix_bridge_mautrix_linkedin_direct_media_server_name }}`) && (Path(`/.well-known/matrix/server`) || PathPrefix(`/_matrix/federation/`) || PathPrefix(`/_matrix/key/`) || PathPrefix(`/_matrix/client/v1/media/`))"
+matrix_bridge_mautrix_linkedin_container_labels_direct_media_traefik_priority: 0
+matrix_bridge_mautrix_linkedin_container_labels_direct_media_traefik_entrypoints: "{{ matrix_bridge_mautrix_linkedin_container_labels_traefik_entrypoints }}"
+matrix_bridge_mautrix_linkedin_container_labels_direct_media_traefik_tls: "{{ matrix_bridge_mautrix_linkedin_container_labels_direct_media_traefik_entrypoints != 'web' }}"
+matrix_bridge_mautrix_linkedin_container_labels_direct_media_traefik_tls_certResolver: "{{ matrix_bridge_mautrix_linkedin_container_labels_traefik_tls_certResolver }}"  # noqa var-naming
+
 # matrix_bridge_mautrix_linkedin_container_labels_additional_labels contains a multiline string with additional labels to add to the container label file.
 # See `../templates/labels.j2` for details.
 #
@@ -185,6 +196,13 @@ matrix_bridge_mautrix_linkedin_bridge_encryption_require: false
 matrix_bridge_mautrix_linkedin_bridge_encryption_appservice: false
 matrix_bridge_mautrix_linkedin_bridge_encryption_key_sharing_allow: "{{ matrix_bridge_mautrix_linkedin_bridge_encryption_allow }}"
 matrix_bridge_mautrix_linkedin_bridge_encryption_pickle_key: mautrix.bridge.e2ee
+
+# Direct media (https://docs.mau.fi/bridges/go/discord/direct-media.html)
+matrix_bridge_mautrix_linkedin_direct_media_enabled: false
+matrix_bridge_mautrix_linkedin_direct_media_server_name: "linkedin-media.{{ matrix_domain }}"
+# The bridge's signing key, in the format of Synapse's `.signing.key` file (`ed25519 KEY_ID BASE64_SEED`).
+# Required when direct media is enabled. Changing it breaks the `mxc://` URIs already sent to rooms.
+matrix_bridge_mautrix_linkedin_direct_media_server_key: ''
 
 matrix_bridge_mautrix_linkedin_network_displayname_template: "{% raw %}{{ with .Organization }}{{ . }}{{ else }}{{ .FirstName }} {{ .LastName }}{{ end }}{% endraw %} (LinkedIn)"
 matrix_bridge_mautrix_linkedin_appservice_username_template: "{% raw %}linkedin_{{.}}{% endraw %}"

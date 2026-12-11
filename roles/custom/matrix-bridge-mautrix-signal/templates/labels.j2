@@ -45,6 +45,36 @@ traefik.http.routers.matrix-mautrix-signal-exposure.tls.certResolver={{ matrix_b
 {% endif %}
 
 
+{% if matrix_bridge_mautrix_signal_container_labels_direct_media_enabled %}
+############################################################
+#                                                          #
+# Direct media                                             #
+#                                                          #
+############################################################
+
+traefik.http.services.matrix-mautrix-signal-direct-media.loadbalancer.server.port=8080
+
+traefik.http.routers.matrix-mautrix-signal-direct-media.rule={{ matrix_bridge_mautrix_signal_container_labels_direct_media_traefik_rule }}
+
+{% if matrix_bridge_mautrix_signal_container_labels_direct_media_traefik_priority | int > 0 %}
+traefik.http.routers.matrix-mautrix-signal-direct-media.priority={{ matrix_bridge_mautrix_signal_container_labels_direct_media_traefik_priority }}
+{% endif %}
+
+traefik.http.routers.matrix-mautrix-signal-direct-media.service=matrix-mautrix-signal-direct-media
+traefik.http.routers.matrix-mautrix-signal-direct-media.entrypoints={{ matrix_bridge_mautrix_signal_container_labels_direct_media_traefik_entrypoints }}
+
+traefik.http.routers.matrix-mautrix-signal-direct-media.tls={{ matrix_bridge_mautrix_signal_container_labels_direct_media_traefik_tls | to_json }}
+{% if matrix_bridge_mautrix_signal_container_labels_direct_media_traefik_tls %}
+traefik.http.routers.matrix-mautrix-signal-direct-media.tls.certResolver={{ matrix_bridge_mautrix_signal_container_labels_direct_media_traefik_tls_certResolver }}
+{% endif %}
+
+############################################################
+#                                                          #
+# /Direct media                                            #
+#                                                          #
+############################################################
+{% endif %}
+
 {% endif %}
 
 {{ matrix_bridge_mautrix_signal_container_labels_additional_labels }}
