@@ -6833,10 +6833,8 @@ matrix_livekit_jwt_service_environment_variable_livekit_key: "{{ (matrix_homeser
 matrix_livekit_jwt_service_environment_variable_livekit_secret: "{{ (matrix_homeserver_generic_secret_key + ':lk.secret') | hash('sha512') | to_uuid }}"
 
 # Running as an application service serves the stable MatrixRTC LiveKit transport (`m.livekit`).
-# Synapse supports the homeserver side of this (MSC4502, MSC4512) out of the box.
-# Tuwunel supports it too, but users opt in, because it takes over Tuwunel's `appservice_dir`.
-# Other homeservers keep using the legacy transport only.
-matrix_livekit_jwt_service_appservice_enabled: "{{ matrix_livekit_jwt_service_enabled and matrix_homeserver_implementation == 'synapse' }}"
+# Synapse and Tuwunel support the homeserver side of this (MSC4502, MSC4512).
+matrix_livekit_jwt_service_appservice_enabled: "{{ matrix_livekit_jwt_service_enabled and matrix_homeserver_implementation in ['synapse', 'tuwunel'] }}"
 
 matrix_livekit_jwt_service_appservice_registration_as_token: "{{ (matrix_homeserver_generic_secret_key + ':lk.as.tok') | hash('sha512') | to_uuid }}"
 matrix_livekit_jwt_service_appservice_registration_hs_token: "{{ (matrix_homeserver_generic_secret_key + ':lk.hs.tok') | hash('sha512') | to_uuid }}"
