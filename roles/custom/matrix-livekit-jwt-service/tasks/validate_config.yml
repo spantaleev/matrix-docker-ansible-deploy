@@ -26,6 +26,21 @@
     - {'old': 'matrix_livekit_jwt_service_container_image_force_pull', 'new': '<removed> (the new community.docker.docker_image_pull module handles this natively)'}
     - {'old': 'matrix_livekit_jwt_service_container_additional_arguments', 'new': 'matrix_livekit_jwt_service_container_extra_arguments'}
 
+- name: (Deprecation) Catch and report removed LiveKit JWT Service settings
+  ansible.builtin.fail:
+    msg: >-
+      Your configuration contains a variable (`{{ item.name }}`), which is no longer supported.
+      Please remove it from your configuration file (vars.yml).
+      {{ item.reason }}
+  when: "lookup('ansible.builtin.varnames', ('^' + item.name + '$'), wantlist=True) | length > 0"
+  with_items:
+    - {'name': 'matrix_livekit_jwt_service_appservice_enabled', 'reason': 'LiveKit JWT Service v0.11.0 always runs as an application service. If you also pinned an older version (`matrix_livekit_jwt_service_version`) or disabled its healthcheck (`matrix_livekit_jwt_service_container_healthcheck_enabled`), remove these overrides as well.'}
+    - {'name': 'matrix_livekit_jwt_service_environment_variable_livekit_full_access_homeservers', 'reason': 'LiveKit JWT Service v0.11.0 always gives full access to your own homeserver only. To let federated users publish media via the stable MatrixRTC transport, see `matrix_livekit_jwt_service_environment_variable_livekit_remote_can_publish_homeservers_list_custom`.'}
+    - {'name': 'matrix_livekit_jwt_service_environment_variable_livekit_full_access_homeservers_list', 'reason': 'LiveKit JWT Service v0.11.0 always gives full access to your own homeserver only. To let federated users publish media via the stable MatrixRTC transport, see `matrix_livekit_jwt_service_environment_variable_livekit_remote_can_publish_homeservers_list_custom`.'}
+    - {'name': 'matrix_livekit_jwt_service_environment_variable_livekit_full_access_homeservers_list_default', 'reason': 'LiveKit JWT Service v0.11.0 always gives full access to your own homeserver only. To let federated users publish media via the stable MatrixRTC transport, see `matrix_livekit_jwt_service_environment_variable_livekit_remote_can_publish_homeservers_list_custom`.'}
+    - {'name': 'matrix_livekit_jwt_service_environment_variable_livekit_full_access_homeservers_list_auto', 'reason': 'LiveKit JWT Service v0.11.0 always gives full access to your own homeserver only. To let federated users publish media via the stable MatrixRTC transport, see `matrix_livekit_jwt_service_environment_variable_livekit_remote_can_publish_homeservers_list_custom`.'}
+    - {'name': 'matrix_livekit_jwt_service_environment_variable_livekit_full_access_homeservers_list_custom', 'reason': 'LiveKit JWT Service v0.11.0 always gives full access to your own homeserver only. To let federated users publish media via the stable MatrixRTC transport, see `matrix_livekit_jwt_service_environment_variable_livekit_remote_can_publish_homeservers_list_custom`.'}
+
 - name: Fail if required LiveKit JWT Service settings are not defined
   ansible.builtin.fail:
     msg: >
@@ -37,16 +52,13 @@
     - {'name': 'matrix_livekit_jwt_service_environment_variable_livekit_key', when: true}
     - {'name': 'matrix_livekit_jwt_service_environment_variable_livekit_url', when: true}
     - {'name': 'matrix_livekit_jwt_service_environment_variable_livekit_secret', when: true}
-    - {'name': 'matrix_livekit_jwt_service_environment_variable_livekit_full_access_homeservers', when: true}
-    - {'name': 'matrix_livekit_jwt_service_appservice_homeserver_server_name', when: "{{ matrix_livekit_jwt_service_appservice_enabled }}"}
-    - {'name': 'matrix_livekit_jwt_service_appservice_registration_as_token', when: "{{ matrix_livekit_jwt_service_appservice_enabled }}"}
-    - {'name': 'matrix_livekit_jwt_service_appservice_registration_hs_token', when: "{{ matrix_livekit_jwt_service_appservice_enabled }}"}
-    - {'name': 'matrix_livekit_jwt_service_appservice_registration_sender_localpart', when: "{{ matrix_livekit_jwt_service_appservice_enabled }}"}
+    - {'name': 'matrix_livekit_jwt_service_appservice_homeserver_server_name', when: true}
+    - {'name': 'matrix_livekit_jwt_service_appservice_registration_as_token', when: true}
+    - {'name': 'matrix_livekit_jwt_service_appservice_registration_hs_token', when: true}
+    - {'name': 'matrix_livekit_jwt_service_appservice_registration_sender_localpart', when: true}
 
 # When only installing the homeserver, the registration file it mounts needs to already exist.
-- when:
-    - matrix_livekit_jwt_service_appservice_enabled | bool
-    - ansible_run_tags | intersect(['all', 'setup-all', 'install-all', 'setup-livekit-jwt-service', 'install-livekit-jwt-service']) | length == 0
+- when: "ansible_run_tags | intersect(['all', 'setup-all', 'install-all', 'setup-livekit-jwt-service', 'install-livekit-jwt-service']) | length == 0"
   block:
     - name: Check if the LiveKit JWT Service application service registration exists
       ansible.builtin.stat:

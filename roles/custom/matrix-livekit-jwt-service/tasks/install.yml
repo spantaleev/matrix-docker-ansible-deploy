@@ -35,14 +35,7 @@
     mode: '0640'
     owner: "{{ matrix_user_name }}"
     group: "{{ matrix_group_name }}"
-  when: matrix_livekit_jwt_service_appservice_enabled | bool
   register: matrix_livekit_jwt_service_appservice_registration_result
-
-- name: Ensure LiveKit JWT Service application service registration is absent when disabled
-  ansible.builtin.file:
-    path: "{{ matrix_livekit_jwt_service_appservice_registration_path }}"
-    state: absent
-  when: not matrix_livekit_jwt_service_appservice_enabled | bool
 
 - name: Ensure LiveKit JWT Service container image is pulled
   community.docker.docker_image_pull:

@@ -96,10 +96,6 @@ matrix_livekit_jwt_service_container_cleanup_command: |
   exit 1
 
 # Controls whether the container's built-in healthcheck is left enabled.
-#
-# The bind-address handling was fixed in v0.7.0. If you pin v0.6.0, disable
-# its broken healthcheck so Traefik does not exclude the container.
-# See: https://github.com/element-hq/lk-jwt-service/pull/215
 matrix_livekit_jwt_service_container_healthcheck_enabled: true
 
 # Controls the port that the service listens on internally in the container.
@@ -121,24 +117,7 @@ matrix_livekit_jwt_service_environment_variable_livekit_url: ""
 # Controls the LIVEKIT_SECRET environment variable
 matrix_livekit_jwt_service_environment_variable_livekit_secret: ""
 
-# Controls the LIVEKIT_FULL_ACCESS_HOMESERVERS environment variable.
-# Comma-separated list of Matrix homeservers whose users may publish media and
-# trigger room creation on this SFU. Other homeservers' users can only subscribe
-# to media here; they publish on their own SFU using a client with multi-SFU support.
-#
-# This is a required setting and the service refuses to start without it.
-# Only list the configured homeserver. Fronting several homeservers (including `*`) is deprecated.
-# For federated publishing via the application service, use the remote-can-publish list below.
-#
-# To add additional homeservers, use `matrix_livekit_jwt_service_environment_variable_livekit_full_access_homeservers_list_custom`.
-matrix_livekit_jwt_service_environment_variable_livekit_full_access_homeservers: "{{ matrix_livekit_jwt_service_environment_variable_livekit_full_access_homeservers_list | join(',') }}"
-matrix_livekit_jwt_service_environment_variable_livekit_full_access_homeservers_list: "{{ matrix_livekit_jwt_service_environment_variable_livekit_full_access_homeservers_list_default + matrix_livekit_jwt_service_environment_variable_livekit_full_access_homeservers_list_auto + matrix_livekit_jwt_service_environment_variable_livekit_full_access_homeservers_list_custom }}"
-matrix_livekit_jwt_service_environment_variable_livekit_full_access_homeservers_list_default: ["{{ matrix_domain }}"]
-matrix_livekit_jwt_service_environment_variable_livekit_full_access_homeservers_list_auto: []
-matrix_livekit_jwt_service_environment_variable_livekit_full_access_homeservers_list_custom: []
-
 # Controls LIVEKIT_REMOTE_CAN_PUBLISH_HOMESERVERS for federated application-service requests.
-# Keep remote publishing opt-in, preserving the policy from before v0.10.0.
 # An empty list allows remote users to subscribe only; ['*'] allows all joined remote users to publish.
 # Room membership is checked regardless of this list.
 matrix_livekit_jwt_service_environment_variable_livekit_remote_can_publish_homeservers: "{{ matrix_livekit_jwt_service_environment_variable_livekit_remote_can_publish_homeservers_list | join(',') }}"
@@ -165,23 +144,16 @@ matrix_livekit_jwt_service_environment_variable_livekit_cs_api_url_overrides_map
 matrix_livekit_jwt_service_environment_variable_livekit_cs_api_url_overrides_map_auto: {}
 matrix_livekit_jwt_service_environment_variable_livekit_cs_api_url_overrides_map_custom: {}
 
-# Controls whether the service also runs as a Matrix application service registered with the homeserver.
+# The service runs as a Matrix application service registered with the homeserver.
 #
-# This is what serves the stable MatrixRTC LiveKit transport (`m.livekit`, MSC4195).
-# Clients using it reach this service through the homeserver's Client-Server API, which proxies requests here (MSC4512).
+# Clients using the stable MatrixRTC LiveKit transport (`m.livekit`, MSC4195) reach this service
+# through the homeserver's Client-Server API, which proxies requests here (MSC4512).
 # The service verifies room membership via the homeserver (MSC4502) and uses the application service to manage delegated delayed leave events.
-# The standalone endpoints (`/sfu/get`, `/get_token`) keep working for clients still using the legacy `livekit` transport.
+# The legacy endpoints (`/sfu/get`, `/get_token`) keep working for clients still using the legacy `livekit` transport.
 #
-# Enabling this only prepares this service and renders its registration file (`matrix_livekit_jwt_service_appservice_registration_path`).
-# The homeserver must also load that registration file and enable the MSC4502 and MSC4512 experimental features.
-# A playbook may wire this up automatically. Standalone operation is deprecated upstream;
-# use application-service mode where the homeserver supports it.
-#
-# Note: `LIVEKIT_FULL_ACCESS_HOMESERVERS` does not apply to requests proxied by the homeserver.
-# When it only names the configured homeserver, the standalone endpoints also start checking that the requesting user is joined to the room.
-#
-# See: https://github.com/element-hq/lk-jwt-service#-homeserver-wiring-application-service
-matrix_livekit_jwt_service_appservice_enabled: false
+# This role only renders the registration file (`matrix_livekit_jwt_service_appservice_registration_path`).
+# The homeserver must load that file and support MSC4502 and MSC4512.
+# A playbook may wire this up automatically.
 
 # Controls the LIVEKIT_HS_SERVER_NAME environment variable.
 # The server name of the homeserver this service is registered with as an application service.
