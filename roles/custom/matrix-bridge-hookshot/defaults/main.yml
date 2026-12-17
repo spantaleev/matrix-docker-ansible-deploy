@@ -115,8 +115,8 @@ matrix_bridge_hookshot_github_oauth_enabled: false
 # You need to configure oauth settings only when you have enabled oauth (optional)
 matrix_bridge_hookshot_github_oauth_client_id: ''  # "Client ID" on the GitHub App page
 matrix_bridge_hookshot_github_oauth_client_secret: ''  # "Client Secret" on the GitHub App page
-# Default value of matrix_bridge_hookshot_github_oauth_endpoint: "/hookshot/webhooks/oauth"
-matrix_bridge_hookshot_github_oauth_endpoint: "{{ matrix_bridge_hookshot_webhook_endpoint }}/oauth"
+# Default value of matrix_bridge_hookshot_github_oauth_endpoint: "/hookshot/webhooks/github/oauth"
+matrix_bridge_hookshot_github_oauth_endpoint: "{{ matrix_bridge_hookshot_webhook_endpoint }}/github/oauth"
 matrix_bridge_hookshot_github_oauth_redirect_uri: "{{ matrix_bridge_hookshot_urlprefix }}{{ matrix_bridge_hookshot_github_oauth_endpoint }}"
 
 # These are the default settings mentioned here and don't need to be modified: https://matrix-org.github.io/matrix-hookshot/usage/room_configuration/github_repo.html#configuration
@@ -144,7 +144,7 @@ matrix_bridge_hookshot_gitlab_instances:
 
 # This will be the "Secret token" you have to enter into all GitLab instances for authentication
 matrix_bridge_hookshot_gitlab_webhook_secret: ''
-matrix_bridge_hookshot_gitlab_webhook_publicUrl: "{{ matrix_bridge_hookshot_urlprefix }}{{ matrix_bridge_hookshot_webhook_endpoint }}"  # noqa var-naming
+matrix_bridge_hookshot_gitlab_webhook_publicUrl: "{{ matrix_bridge_hookshot_urlprefix }}{{ matrix_bridge_hookshot_webhook_endpoint }}/gitlab/webhook"  # noqa var-naming
 
 
 matrix_bridge_hookshot_figma_enabled: false
@@ -174,7 +174,7 @@ matrix_bridge_hookshot_jira_oauth_redirect_uri: "{{ matrix_bridge_hookshot_urlpr
 matrix_bridge_hookshot_generic_enabled: true
 matrix_bridge_hookshot_generic_outbound: true
 matrix_bridge_hookshot_generic_enableHttpGet: false  # noqa var-naming
-# Default value of matrix_bridge_hookshot_generic_endpoint: "/hookshot/webhooks"
+# Default value of matrix_bridge_hookshot_generic_endpoint: "/hookshot/webhooks/webhook"
 matrix_bridge_hookshot_generic_endpoint: "{{ matrix_bridge_hookshot_webhook_endpoint }}/webhook"
 # urlprefix gets updated with protocol & port in group_vars/matrix_servers
 matrix_bridge_hookshot_generic_urlPrefix: "{{ matrix_bridge_hookshot_urlprefix }}{{ matrix_bridge_hookshot_generic_endpoint }}"  # noqa var-naming

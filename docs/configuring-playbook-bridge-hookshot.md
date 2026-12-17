@@ -101,7 +101,10 @@ Unless indicated otherwise, the following endpoints are reachable on your `matri
 |---|---|---|---|
 | - | `/hookshot/webhooks/` | `matrix_bridge_hookshot_webhook_endpoint` | Webhook-prefix, which affects all webhook-related URLs below |
 | generic | `/hookshot/webhooks/webhook` | `matrix_bridge_hookshot_generic_endpoint` | Generic webhooks |
-| github oauth | `/hookshot/webhooks/oauth` | `matrix_bridge_hookshot_github_oauth_endpoint` | GitHub "Callback URL" |
+| github webhook | `/hookshot/webhooks/github/webhook` | - | GitHub App "Webhook URL" |
+| github oauth | `/hookshot/webhooks/github/oauth` | `matrix_bridge_hookshot_github_oauth_endpoint` | GitHub "Callback URL" |
+| gitlab webhook | `/hookshot/webhooks/gitlab/webhook` | `matrix_bridge_hookshot_gitlab_webhook_publicUrl` (full URL) | GitLab project webhook URL |
+| jira webhook | `/hookshot/webhooks/jira/webhook` | - | Jira webhook URL |
 | jira oauth | `/hookshot/webhooks/jira/oauth` | `matrix_bridge_hookshot_jira_oauth_endpoint` | Jira OAuth |
 | figma endpoint | `/hookshot/webhooks/figma/webhook` | `matrix_bridge_hookshot_figma_endpoint` | Figma |
 | appservice | `/hookshot/_matrix/app/` | `matrix_bridge_hookshot_appservice_endpoint` | Matrix server |
