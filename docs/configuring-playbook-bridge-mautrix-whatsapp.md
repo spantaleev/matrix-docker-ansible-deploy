@@ -43,6 +43,10 @@ There are some additional things you may wish to configure about the bridge.
 
 See [this section](configuring-playbook-bridge-mautrix-bridges.md#extending-the-configuration) on the [common guide for configuring mautrix bridges](configuring-playbook-bridge-mautrix-bridges.md) for details about variables that you can customize and the bridge's default configuration, including [bridge permissions](configuring-playbook-bridge-mautrix-bridges.md#configure-bridge-permissions-optional), [encryption support](configuring-playbook-bridge-mautrix-bridges.md#enable-encryption-optional), [relay mode](configuring-playbook-bridge-mautrix-bridges.md#enable-relay-mode-optional), [bot's username](configuring-playbook-bridge-mautrix-bridges.md#set-the-bots-username-optional), etc.
 
+For an outbound WhatsApp proxy, set the top-level `proxy.url` in `matrix_bridge_mautrix_whatsapp_configuration_extension_yaml`. If you use a proxy lookup service, set `proxy.lookup_url` and have the service return a JSON object with a non-empty `proxy_url` string. Set `network.proxy_only_login` to `true` to use the proxy only for login.
+
+The bridge still reads existing extensions that use `network.proxy` or `network.get_proxy_url`. When editing those extensions, move the values to `proxy.url` or `proxy.lookup_url`, respectively.
+
 ## Installing
 
 After configuring the playbook, run it with [playbook tags](playbook-tags.md) as below:
