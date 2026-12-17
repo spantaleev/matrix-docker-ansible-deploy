@@ -1,3 +1,14 @@
+# 2026-12-17
+
+## Hookshot webhook and GitHub OAuth URLs need updating
+
+[Hookshot 7.7.0](https://github.com/matrix-org/matrix-hookshot/releases/tag/7.7.0) is a security release that removes the shared webhook receiver and the legacy GitHub OAuth callback. If you use either of these old URLs, update the corresponding provider settings when upgrading:
+
+- In GitHub Apps, GitLab project webhooks, and Jira webhooks, replace the bare `https://matrix.example.com/hookshot/webhooks/` URL with the [service-specific URL](docs/configuring-playbook-bridge-hookshot.md#urls-for-bridges-setup). Update existing GitLab project webhooks even if Hookshot originally created them automatically.
+- If you use GitHub OAuth, change the callback URL in GitHub from `https://matrix.example.com/hookshot/webhooks/oauth` to `https://matrix.example.com/hookshot/webhooks/github/oauth`.
+
+If you explicitly configure any of these URLs in your inventory, update those values to match as well. If you use a custom domain or webhook prefix, keep it and apply the same path suffixes.
+
 # 2026-12-10
 
 ## Matrix Corporal has been discontinued
