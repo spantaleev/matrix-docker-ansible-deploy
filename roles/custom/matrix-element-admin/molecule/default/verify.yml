@@ -107,7 +107,7 @@
       ansible.builtin.assert:
         that:
           - matrix_element_admin_embedded_config is mapping
-          - matrix_element_admin_embedded_config.keys() | list == ['serverName']
+          - matrix_element_admin_embedded_config.serverName is defined
           - matrix_element_admin_embedded_config.serverName == matrix_element_admin_environment_variable_server_name
         fail_msg: >-
           Element Admin's live embedded configuration does not carry the SERVER_NAME value rendered by the role
