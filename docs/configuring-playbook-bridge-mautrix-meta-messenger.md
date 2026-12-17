@@ -76,6 +76,10 @@ There are some additional things you may wish to configure about the bridge.
 
 See [this section](configuring-playbook-bridge-mautrix-bridges.md#extending-the-configuration) on the [common guide for configuring mautrix bridges](configuring-playbook-bridge-mautrix-bridges.md) for details about variables that you can customize and the bridge's default configuration, including [bridge permissions](configuring-playbook-bridge-mautrix-bridges.md#configure-bridge-permissions-optional), [encryption support](configuring-playbook-bridge-mautrix-bridges.md#enable-encryption-optional), [relay mode](configuring-playbook-bridge-mautrix-bridges.md#enable-relay-mode-optional), [bot's username](configuring-playbook-bridge-mautrix-bridges.md#set-the-bots-username-optional), etc.
 
+To configure an outbound proxy, set `proxy.url` for a static HTTP or SOCKS5 proxy, or `proxy.lookup_url` for an HTTP endpoint that returns a JSON object with a `proxy_url` field. Both settings belong in the top-level `proxy` section of `matrix_bridge_mautrix_meta_messenger_configuration_extension_yaml`.
+
+The bridge still reads existing `network.proxy` and `network.get_proxy_from` overrides when neither top-level proxy setting is configured. Move both overrides to the top-level section when updating your configuration.
+
 ## Installing
 
 After configuring the playbook, run it with [playbook tags](playbook-tags.md) as below:

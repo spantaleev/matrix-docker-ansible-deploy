@@ -7,11 +7,6 @@ network:
     #  .ID - The internal user ID of the user.
     displayname_template: {{ matrix_bridge_mautrix_meta_instagram_bridge_displayname_template | to_json }}
 
-    # Static proxy address (HTTP or SOCKS5) for connecting to Instagram.
-    proxy:
-    # HTTP endpoint to request new proxy address from, for dynamically assigned proxies.
-    # The endpoint must return a JSON body with a string field called proxy_url.
-    get_proxy_from:
     # Should media be proxied too?
     proxy_media: false
     # Should other traffic, not configured here, be proxied?
@@ -342,6 +337,13 @@ backfill:
         # Optional network-specific overrides for max batches.
         # Interpretation of this field depends on the network connector.
         max_batches_override: {}
+
+proxy:
+    # Static proxy address (HTTP or SOCKS5) for connecting to Instagram.
+    url:
+    # HTTP endpoint for dynamically assigned proxies.
+    # The endpoint must return a JSON body with a string field called proxy_url.
+    lookup_url:
 
 # Settings for enabling double puppeting
 double_puppet:
