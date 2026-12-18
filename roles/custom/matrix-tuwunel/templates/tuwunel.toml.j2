@@ -218,6 +218,14 @@ validate_exp = {{ matrix_tuwunel_config_jwt_validate_exp | to_json }}
 validate_nbf = {{ matrix_tuwunel_config_jwt_validate_nbf | to_json }}
 {% endif %}
 
+[global.authentication]
+
+[global.authentication.login]
+oidc_aware_preferred = {{ matrix_tuwunel_config_login_oidc_aware_preferred | to_json }}
+
+[global.authentication.oidc]
+native_auth = {{ matrix_tuwunel_config_oidc_native_auth | to_json }}
+
 {% for idp in matrix_tuwunel_config_identity_providers %}
 
 [[global.identity_provider]]
