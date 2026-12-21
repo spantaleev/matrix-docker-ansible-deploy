@@ -74,7 +74,6 @@ matrix_client_commet_container_labels_traefik_additional_response_headers: "{{ m
 matrix_client_commet_container_labels_traefik_additional_response_headers_auto: |
   {{
     {}
-    | combine({'X-XSS-Protection': matrix_client_commet_http_header_xss_protection} if matrix_client_commet_http_header_xss_protection else {})
     | combine({'X-Content-Type-Options': matrix_client_commet_http_header_content_type_options} if matrix_client_commet_http_header_content_type_options else {})
     | combine({'Content-Security-Policy': matrix_client_commet_http_header_content_security_policy} if matrix_client_commet_http_header_content_security_policy else {})
     | combine({'Strict-Transport-Security': matrix_client_commet_http_header_strict_transport_security} if matrix_client_commet_http_header_strict_transport_security and matrix_client_commet_container_labels_traefik_tls else {})
@@ -118,7 +117,6 @@ matrix_client_commet_container_cleanup_command: |
 # ---------------------------------------------------------------------------
 # HTTP security headers
 # ---------------------------------------------------------------------------
-matrix_client_commet_http_header_xss_protection: "1; mode=block"
 matrix_client_commet_http_header_content_type_options: nosniff
 matrix_client_commet_http_header_content_security_policy: "frame-ancestors 'self'"
 matrix_client_commet_http_header_strict_transport_security: "max-age=31536000; includeSubDomains"

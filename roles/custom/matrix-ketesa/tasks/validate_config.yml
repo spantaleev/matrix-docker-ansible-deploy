@@ -38,6 +38,16 @@
     - {'old': 'matrix_synapse_admin_docker_src_files_path', 'new': 'matrix_ketesa_container_src_files_path'}
     - {'old': 'matrix_ketesa_container_image_force_pull', 'new': '<removed> (the new community.docker.docker_image_pull module handles this natively)'}
 
+- name: Fail if retired HTTP header settings are defined
+  ansible.builtin.fail:
+    msg: >-
+      The variable `{{ item.name }}` has been removed. Delete it from your configuration.
+      {{ item.guidance }}
+  when: "lookup('ansible.builtin.varnames', ('^' + item.name + '$'), wantlist=True) | length > 0"
+  with_items:
+    - {'name': 'matrix_ketesa_http_header_xss_protection', 'guidance': 'Use `matrix_ketesa_http_header_content_security_policy` to configure CSP.'}
+    - {'name': 'matrix_ketesa_floc_optout_enabled', 'guidance': 'Use `matrix_ketesa_http_header_content_permission_policy` for supported Permissions-Policy directives.'}
+
 - when: matrix_ketesa_container_labels_traefik_enabled | bool
   block:
     - name: Fail if required matrix-ketesa Traefik settings not defined

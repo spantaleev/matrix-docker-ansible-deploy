@@ -10,3 +10,12 @@
   when: "lookup('ansible.builtin.varnames', ('^' + item.old + '$'), wantlist=True) | length > 0"
   with_items:
     - {'old': 'matrix_client_commet_container_image_force_pull', 'new': '<removed> (the new community.docker.docker_image_pull module handles this natively)'}
+
+- name: Fail if retired HTTP header settings are defined
+  ansible.builtin.fail:
+    msg: >-
+      The variable `{{ item.name }}` has been removed. Delete it from your configuration.
+      {{ item.guidance }}
+  when: "lookup('ansible.builtin.varnames', ('^' + item.name + '$'), wantlist=True) | length > 0"
+  with_items:
+    - {'name': 'matrix_client_commet_http_header_xss_protection', 'guidance': 'Use `matrix_client_commet_http_header_content_security_policy` to configure CSP.'}
