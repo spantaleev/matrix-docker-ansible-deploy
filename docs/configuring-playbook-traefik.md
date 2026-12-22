@@ -48,7 +48,7 @@ YOUR_USERNAME_HERE:$apr1$...
 
 Copy the full output line into `traefik_dashboard_basicauth_htpasswd`. After deploying, log in to the dashboard using the same username and password that you chose earlier.
 
-The role also supports the legacy `traefik_dashboard_basicauth_user` / `traefik_dashboard_basicauth_password` convenience variables, but that path depends on the `passlib` Python library on the Ansible controller, may be affected by passlib/bcrypt compatibility issues, and generates non-deterministic hashes which can lead to unnecessary changes.
+If your inventory still uses `traefik_dashboard_basicauth_user` and `traefik_dashboard_basicauth_password`, generate an entry with your existing username and password, set `traefik_dashboard_basicauth_htpasswd` to that entry, and remove the two legacy variables. The legacy variables require Passlib on the Ansible controller. The Ansible Docker image used by this playbook, including its dev container, dropped Passlib in `15.1.0-r0-4`.
 
 > [!WARNING]
 > Enabling the dashboard on a hostname you use for something else (like `matrix_server_fqn_matrix` in the configuration above) may cause conflicts. Enabling the Traefik Dashboard makes Traefik capture all `/dashboard` and `/api` requests and forward them to itself. If any of the services hosted on the same hostname requires any of these 2 URL prefixes, you will experience problems. So far, we're not aware of any playbook services which occupy these endpoints and are likely to cause conflicts.

@@ -1,3 +1,9 @@
+# 2026-12-22
+
+## Traefik dashboard credentials may need an inventory update
+
+If you run the playbook with its Ansible Docker image or dev container and use `traefik_dashboard_basicauth_user` and `traefik_dashboard_basicauth_password`, [replace them with `traefik_dashboard_basicauth_htpasswd`](docs/configuring-playbook-traefik.md#enable-traefik-dashboard) before your next run. You can keep your existing dashboard username and password when generating the entry. The updated Ansible image removes Passlib, which the role needs to generate that entry from the legacy variables.
+
 # 2026-12-17
 
 ## Hookshot webhook and GitHub OAuth URLs need updating
