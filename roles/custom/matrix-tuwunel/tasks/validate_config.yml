@@ -57,6 +57,7 @@
       Each entry must define both `id` and `kind` (one of: local, s3).
   when: "(item.id | default('') | length == 0) or (item.kind | default('') not in ['local', 's3'])"
   with_items: "{{ matrix_tuwunel_config_storage_providers }}"
+  no_log: true
 
 - name: Fail if an identity provider is missing required fields
   ansible.builtin.fail:
@@ -65,3 +66,4 @@
       At minimum one of these is required for tuwunel to identify the provider.
   when: "(item.client_id | default('') | length == 0) and (item.brand | default('') | length == 0)"
   with_items: "{{ matrix_tuwunel_config_identity_providers }}"
+  no_log: true
