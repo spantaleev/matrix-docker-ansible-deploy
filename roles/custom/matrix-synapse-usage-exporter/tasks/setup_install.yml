@@ -85,7 +85,7 @@
 
 - name: Ensure synapse-usage-exporter container network is created
   when: matrix_synapse_usage_exporter_container_network != 'host'
-  community.general.docker_network:
+  community.docker.docker_network:
     name: "{{ matrix_synapse_usage_exporter_container_network }}"
     driver: bridge
     driver_options: "{{ devture_systemd_docker_base_container_networks_driver_options }}"

@@ -29,6 +29,11 @@ provisioner:
       all:
         matrix_bridge_mautrix_linkedin_container_network: mautrix-linkedin-molecule
 
+        # Direct media stays on so converge and the scenario's start assertions prove
+        # the pinned connector implements `bridgev2.DirectMediableNetwork`.
+        matrix_bridge_mautrix_linkedin_direct_media_enabled: true
+        matrix_bridge_mautrix_linkedin_direct_media_server_key: "ed25519 a_dm MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY"
+
         # The stub prepare.yml starts is not a real homeserver, and the scenario carries
         # no LinkedIn credentials. Logged out is the intended test boundary.
         matrix_bridge_mautrix_linkedin_homeserver_address: http://matrix.molecule.local:8008

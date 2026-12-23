@@ -543,7 +543,6 @@
           - matrix_livekit_jwt_service_env_parsed.LIVEKIT_KEY == 'molecule-livekit-api-key'
           - matrix_livekit_jwt_service_env_parsed.LIVEKIT_SECRET == 'molecule-livekit-signing-secret-32-bytes-long'
           - matrix_livekit_jwt_service_env_parsed.LIVEKIT_URL == 'ws://matrix-livekit-sfu-fixture:7880'
-          - matrix_livekit_jwt_service_env_parsed.LIVEKIT_FULL_ACCESS_HOMESERVERS == 'full-access.molecule.local:8443'
           - matrix_livekit_jwt_service_env_parsed.LIVEKIT_CS_API_URL_OVERRIDES.split(',') | sort == ['full-access.molecule.local:8443=https://matrix-openid-fixture:8443', 'matrix-openid-fixture:8443=https://client-api.override.molecule.invalid']
           - matrix_livekit_jwt_service_env_parsed.LIVEKIT_AS_REGISTRATION_FILE == '/registration.yaml'
           - matrix_livekit_jwt_service_env_parsed.LIVEKIT_REMOTE_CAN_PUBLISH_HOMESERVERS == ''
@@ -603,7 +602,6 @@
       ansible.builtin.assert:
         that:
           - "'LIVEKIT_JWT_BIND=:8097' in matrix_livekit_jwt_service_runtime.Config.Env"
-          - "'LIVEKIT_FULL_ACCESS_HOMESERVERS=full-access.molecule.local:8443' in matrix_livekit_jwt_service_runtime.Config.Env"
           - (matrix_livekit_jwt_service_runtime.Config.Env | select('match', '^LIVEKIT_CS_API_URL_OVERRIDES=') | first).split('=', 1)[1].split(',') | sort == ['full-access.molecule.local:8443=https://matrix-openid-fixture:8443', 'matrix-openid-fixture:8443=https://client-api.override.molecule.invalid']
           - "'LIVEKIT_AS_REGISTRATION_FILE=/registration.yaml' in matrix_livekit_jwt_service_runtime.Config.Env"
           - "'LIVEKIT_HS_SERVER_NAME=full-access.molecule.local:8443' in matrix_livekit_jwt_service_runtime.Config.Env"

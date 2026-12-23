@@ -1,3 +1,36 @@
+# 2026-12-17
+
+## Hookshot webhook and GitHub OAuth URLs need updating
+
+[Hookshot 7.7.0](https://github.com/matrix-org/matrix-hookshot/releases/tag/7.7.0) is a security release that removes the shared webhook receiver and the legacy GitHub OAuth callback. If you use either of these old URLs, update the corresponding provider settings when upgrading:
+
+- In GitHub Apps, GitLab project webhooks, and Jira webhooks, replace the bare `https://matrix.example.com/hookshot/webhooks/` URL with the [service-specific URL](docs/configuring-playbook-bridge-hookshot.md#urls-for-bridges-setup). Update existing GitLab project webhooks even if Hookshot originally created them automatically.
+- If you use GitHub OAuth, change the callback URL in GitHub from `https://matrix.example.com/hookshot/webhooks/oauth` to `https://matrix.example.com/hookshot/webhooks/github/oauth`.
+
+If you explicitly configure any of these URLs in your inventory, update those values to match as well. If you use a custom domain or webhook prefix, keep it and apply the same path suffixes.
+
+# 2026-12-10
+
+## Matrix Corporal has been discontinued
+
+[Matrix Corporal](./docs/configuring-playbook-matrix-corporal.md) has been discontinued and will not receive any more updates, not even security fixes.
+
+The playbook can still install it for now, but prints a warning if it's enabled. If you use it, follow [Switching away from Matrix Corporal](./docs/configuring-playbook-matrix-corporal.md#switching-away-from-matrix-corporal) **before** disabling it. Otherwise, users may get locked out and users you've revoked access for may regain it.
+
+# 2026-11-27
+
+## (BC Break) Matrix.to role has been relocated and variable names need adjustments
+
+The role for Matrix.to has been relocated to the [mother-of-all-self-hosting](https://github.com/mother-of-all-self-hosting) organization.
+
+Along with the relocation, the `matrix_matrixto` prefix was dropped from its variable names, so you need to adjust your `vars.yml` configuration.
+
+You need to do the following replacement:
+
+- `matrix_matrixto` -> `matrixto_`
+
+As always, the playbook would let you know about this and point out any variables you may have missed.
+
 # 2026-10-30
 
 ## The base directory (`/matrix`) is now owned by root

@@ -55,11 +55,24 @@ See the role's documentation for details about configuring Etherpad per your pre
 
 ### Create admin user (optional)
 
-You probably might want to enable authentication to disallow anonymous access to your Etherpad.
+Set `etherpad_admin_username` and `etherpad_admin_password` to create an account that can sign in to the `/admin` interface. Authentication and authorization plugins can also use this account.
 
-It is possible to enable HTTP basic authentication by **creating an admin user** with `etherpad_admin_username` and `etherpad_admin_password` variables. The admin user account is also used by plugins for authentication and authorization.
+See the [role's instructions for creating an admin user](https://github.com/mother-of-all-self-hosting/ansible-role-etherpad/blob/main/docs/configuring-etherpad.md#create-admin-user-optional).
 
-See [this section](https://github.com/mother-of-all-self-hosting/ansible-role-etherpad/blob/main/docs/configuring-etherpad.md#create-admin-user-optional) on the role's documentation for details about how to create the admin user.
+### Requiring login for pad access (optional)
+
+Etherpad requires an administrator login for admin operations. Ordinary pads remain accessible anonymously by default, even after you create an admin account.
+
+To require login for ordinary pad access, configure at least one login account and add the following to your `inventory/host_vars/matrix.example.com/vars.yml` file.
+
+```yaml
+etherpad_configuration_extension_json: |
+  {
+    "requireAuthentication": true
+  }
+```
+
+If you already set `etherpad_configuration_extension_json`, add `"requireAuthentication": true` to the existing JSON object. You can give pad users their own non-admin accounts by following the [role's instructions for creating additional users](https://github.com/mother-of-all-self-hosting/ansible-role-etherpad/blob/main/docs/configuring-etherpad.md#create-additional-users-optional).
 
 ### Adjusting the Etherpad URL (optional)
 

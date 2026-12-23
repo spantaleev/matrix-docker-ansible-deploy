@@ -18,6 +18,9 @@ server_name = {{ matrix_tuwunel_config_server_name | to_json }}
 address = "0.0.0.0"
 port = {{ matrix_tuwunel_config_port_number }}
 database_path = "/var/lib/tuwunel"
+{% if matrix_tuwunel_livekit_appservice_registration_path | length > 0 %}
+appservice_dir = "/run/tuwunel-appservices"
+{% endif %}
 
 max_request_size = {{ matrix_tuwunel_config_max_request_size }}
 
@@ -57,9 +60,6 @@ forbidden_remote_room_directory_server_names = {{ matrix_tuwunel_config_forbidde
 prevent_media_downloads_from = {{ matrix_tuwunel_config_prevent_media_downloads_from | to_json }}
 {% endif %}
 ip_range_denylist = {{ matrix_tuwunel_config_ip_range_denylist | to_json }}
-
-enable_policy_servers = {{ matrix_tuwunel_config_enable_policy_servers | to_json }}
-policy_server_request_timeout = {{ matrix_tuwunel_config_policy_server_request_timeout }}
 
 msc3664_related_event_match = {{ matrix_tuwunel_config_msc3664_related_event_match | to_json }}
 
@@ -143,6 +143,10 @@ key = {{ matrix_tuwunel_config_tls_key | to_json }}
 dual_protocol = {{ matrix_tuwunel_config_tls_dual_protocol | to_json }}
 {% endif %}
 
+[global.rooms.policy_server]
+enable = {{ matrix_tuwunel_config_enable_policy_servers | to_json }}
+request_timeout = {{ matrix_tuwunel_config_policy_server_request_timeout }}
+
 {% set well_known_keys = [
   matrix_tuwunel_config_well_known_client,
   matrix_tuwunel_config_well_known_server,
@@ -150,6 +154,7 @@ dual_protocol = {{ matrix_tuwunel_config_tls_dual_protocol | to_json }}
   matrix_tuwunel_config_well_known_support_email,
   matrix_tuwunel_config_well_known_support_mxid,
   matrix_tuwunel_config_well_known_livekit_url,
+  matrix_tuwunel_config_well_known_rtc_transports,
 ] %}
 {% if well_known_keys | select | list | length > 0 %}
 
@@ -172,6 +177,11 @@ support_mxid = {{ matrix_tuwunel_config_well_known_support_mxid | to_json }}
 {% if matrix_tuwunel_config_well_known_livekit_url | length > 0 %}
 livekit_url = {{ matrix_tuwunel_config_well_known_livekit_url | to_json }}
 {% endif %}
+{% for transport in matrix_tuwunel_config_well_known_rtc_transports %}
+[[global.well_known.rtc_transports]]
+type = {{ transport.type | to_json }}
+url = {{ transport.url | to_json }}
+{% endfor %}
 {% endif %}
 
 {% if matrix_tuwunel_config_ldap_enabled | bool %}
@@ -218,13 +228,11 @@ validate_exp = {{ matrix_tuwunel_config_jwt_validate_exp | to_json }}
 validate_nbf = {{ matrix_tuwunel_config_jwt_validate_nbf | to_json }}
 {% endif %}
 
-[global.authentication]
-
 [global.authentication.login]
-oidc_aware_preferred = {{ matrix_tuwunel_config_login_oidc_aware_preferred | to_json }}
+oidc_aware_preferred = {{ matrix_tuwunel_config_authentication_login_oidc_aware_preferred | to_json }}
 
 [global.authentication.oidc]
-native_auth = {{ matrix_tuwunel_config_oidc_native_auth | to_json }}
+native_auth = {{ matrix_tuwunel_config_authentication_oidc_native_auth | to_json }}
 
 {% for idp in matrix_tuwunel_config_identity_providers %}
 

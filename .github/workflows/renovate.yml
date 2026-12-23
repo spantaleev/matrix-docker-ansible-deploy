@@ -43,7 +43,7 @@ env:
   MATRIX_RENOVATE_AUTOMATION_ENABLED: 'true'
 
   # renovate: datasource=docker depName=matrix-renovate-runner packageName=ghcr.io/renovatebot/renovate
-  MATRIX_RENOVATE_VERSION: '44.247.1'
+  MATRIX_RENOVATE_VERSION: '45.39.3'
 
 jobs:
   preflight:
@@ -134,13 +134,13 @@ jobs:
     steps:
       - name: Create Renovate App token
         id: renovate_token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ vars.GH_APP_RENOVATE_CLIENT_ID }}
           private-key: ${{ secrets.GH_APP_RENOVATE_PRIVATE_KEY }}
 
       - name: Run Renovate
-        uses: renovatebot/github-action@acdd6bda8b035c99ce59d5675816af2aa65a1774 # v46.3.14
+        uses: renovatebot/github-action@6207c0d561960041bfbfef7521f6603c895b286a # v48.0.4
         with:
           token: ${{ steps.renovate_token.outputs.token }}
           renovate-version: ${{ env.MATRIX_RENOVATE_VERSION }}

@@ -7,14 +7,9 @@ network:
     #  .ID - The internal user ID of the user.
     displayname_template: {{ matrix_bridge_mautrix_meta_messenger_bridge_displayname_template | to_json }}
 
-    # Static proxy address (HTTP or SOCKS5) for connecting to Meta.
-    proxy:
-    # If using a Tor proxy in the field above, you can set this to connect to
+    # If using a Tor proxy in the top-level proxy section, you can set this to connect to
     # facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion instead of facebook.com.
     tor: {{ (matrix_bridge_mautrix_meta_messenger_meta_mode == 'facebook-tor') | to_json }}
-    # HTTP endpoint to request new proxy address from, for dynamically assigned proxies.
-    # The endpoint must return a JSON body with a string field called proxy_url.
-    get_proxy_from:
     # Should media be proxied too?
     proxy_media: false
     # Should E2EE messages be proxied too?
@@ -305,11 +300,11 @@ public_media:
 # More details can be found at https://docs.mau.fi/bridges/go/discord/direct-media.html
 direct_media:
     # Should custom mxc:// URIs be used instead of reuploading media?
-    enabled: false
+    enabled: {{ matrix_bridge_mautrix_meta_messenger_direct_media_enabled | to_json }}
     # The server name to use for the custom mxc:// URIs.
     # This server name will effectively be a real Matrix server, it just won't implement anything other than media.
     # You must either set up .well-known delegation from this domain to the bridge, or proxy the domain directly to the bridge.
-    server_name: media.example.com
+    server_name: {{ matrix_bridge_mautrix_meta_messenger_direct_media_server_name | to_json }}
     # Optionally a custom .well-known response. This defaults to `server_name:443`
     well_known_response:
     # Optionally specify a custom prefix for the media ID part of the MXC URI.
@@ -321,7 +316,7 @@ direct_media:
     allow_proxy: true
     # Matrix server signing key to make the federation tester pass, same format as synapse's .signing.key file.
     # This key is also used to sign the mxc:// URIs to ensure only the bridge can generate them.
-    server_key: ""
+    server_key: {{ matrix_bridge_mautrix_meta_messenger_direct_media_server_key | to_json }}
 
 # Settings for backfilling messages.
 # Note that the exact way settings are applied depends on the network connector.
@@ -355,6 +350,13 @@ backfill:
         # Optional network-specific overrides for max batches.
         # Interpretation of this field depends on the network connector.
         max_batches_override: {}
+
+proxy:
+    # Static proxy address (HTTP or SOCKS5) for connecting to Meta.
+    url:
+    # HTTP endpoint for dynamically assigned proxies.
+    # The endpoint must return a JSON body with a string field called proxy_url.
+    lookup_url:
 
 # Settings for enabling double puppeting
 double_puppet:

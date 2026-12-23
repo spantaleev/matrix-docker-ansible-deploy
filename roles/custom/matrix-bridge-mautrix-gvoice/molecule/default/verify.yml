@@ -191,6 +191,15 @@
         fail_msg: "The rendered configuration does not carry the scenario's backfill policy"
         success_msg: "The rendered configuration carries the scenario's backfill policy"
 
+    - name: Assert the rendered configuration carries the direct media settings
+      ansible.builtin.assert:
+        that:
+          - mautrix_gvoice_config.direct_media.enabled
+          - mautrix_gvoice_config.direct_media.server_name == matrix_bridge_mautrix_gvoice_direct_media_server_name
+          - mautrix_gvoice_config.direct_media.server_key == matrix_bridge_mautrix_gvoice_direct_media_server_key
+        fail_msg: "The rendered configuration does not carry the scenario's direct media settings"
+        success_msg: "The rendered configuration carries the scenario's direct media settings"
+
     - name: Assert the configuration points at the scenario's Postgres database
       ansible.builtin.assert:
         that:
@@ -285,6 +294,9 @@
           - "'traefik.http.middlewares.matrix-mautrix-gvoice-exposure-strip-prefix.stripprefix.prefixes=/bridges/gvoice-api' in mautrix_gvoice_labels_rendered"
           - "'traefik.http.routers.matrix-mautrix-gvoice-exposure.entrypoints=web' in mautrix_gvoice_labels_rendered"
           - "'traefik.http.routers.matrix-mautrix-gvoice-exposure.tls=false' in mautrix_gvoice_labels_rendered"
+          - "'traefik.http.services.matrix-mautrix-gvoice-direct-media.loadbalancer.server.port=8080' in mautrix_gvoice_labels_rendered"
+          - "'traefik.http.routers.matrix-mautrix-gvoice-direct-media.rule=Host(`gvoice-media.molecule.local`) && (Path(`/.well-known/matrix/server`) || PathPrefix(`/_matrix/federation/`) || PathPrefix(`/_matrix/key/`) || PathPrefix(`/_matrix/client/v1/media/`))' in mautrix_gvoice_labels_rendered"
+          - "'traefik.http.routers.matrix-mautrix-gvoice-direct-media.service=matrix-mautrix-gvoice-direct-media' in mautrix_gvoice_labels_rendered"
           - "'molecule.gvoice.coverage=enabled' in mautrix_gvoice_labels_rendered"
         fail_msg: "The rendered labels do not carry the scenario's exposure configuration"
         success_msg: "The rendered labels carry the scenario's exposure configuration"

@@ -8,11 +8,7 @@ network:
     # List of valid browser names: https://github.com/tulir/whatsmeow/blob/efc632c008604016ddde63bfcfca8de4e5304da9/binary/proto/def.proto#L43-L64
     browser_name: unknown
 
-    # Proxy to use for all WhatsApp connections.
-    proxy: null
-    # Alternative to proxy: an HTTP endpoint that returns the proxy URL to use for WhatsApp connections.
-    get_proxy_url: null
-    # Whether the proxy options should only apply to the login websocket and not to authenticated connections.
+    # Whether the top-level proxy should only apply to the login websocket and not to authenticated connections.
     proxy_only_login: false
 
     # Displayname template for WhatsApp users.
@@ -103,6 +99,13 @@ network:
             # Maximum number of media request responses to handle in parallel per user.
             max_async_handle: 2
 
+
+# Proxy for connections to WhatsApp.
+proxy:
+    # Static HTTP or SOCKS5 proxy URL.
+    url: null
+    # Alternative to url: an HTTP endpoint that returns a non-empty proxy_url string in a JSON object.
+    lookup_url: null
 
 # Config options that affect the central bridge module.
 bridge:
@@ -362,11 +365,11 @@ public_media:
 # More details can be found at https://docs.mau.fi/bridges/go/discord/direct-media.html
 direct_media:
     # Should custom mxc:// URIs be used instead of reuploading media?
-    enabled: false
+    enabled: {{ matrix_bridge_mautrix_whatsapp_direct_media_enabled | to_json }}
     # The server name to use for the custom mxc:// URIs.
     # This server name will effectively be a real Matrix server, it just won't implement anything other than media.
     # You must either set up .well-known delegation from this domain to the bridge, or proxy the domain directly to the bridge.
-    server_name: discord-media.example.com
+    server_name: {{ matrix_bridge_mautrix_whatsapp_direct_media_server_name | to_json }}
     # Optionally a custom .well-known response. This defaults to `server_name:443`
     well_known_response:
     # Optionally specify a custom prefix for the media ID part of the MXC URI.
@@ -378,7 +381,7 @@ direct_media:
     allow_proxy: true
     # Matrix server signing key to make the federation tester pass, same format as synapse's .signing.key file.
     # This key is also used to sign the mxc:// URIs to ensure only the bridge can generate them.
-    server_key: ""
+    server_key: {{ matrix_bridge_mautrix_whatsapp_direct_media_server_key | to_json }}
 
 # Settings for backfilling messages.
 # Note that the exact way settings are applied depends on the network connector.

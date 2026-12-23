@@ -139,6 +139,7 @@
           - matrix_synapse_versions.versions | length > 0
           - "'v1.1' in matrix_synapse_versions.versions"
           - matrix_synapse_versions.unstable_features is mapping
+          - "matrix_synapse_versions.unstable_features['org.matrix.msc4195.stable'] is sameas true"
         fail_msg: "The versions endpoint did not return a Matrix versions document"
         success_msg: "The versions endpoint returns a Matrix versions document"
 
@@ -196,7 +197,7 @@
 
     # The registration points the proxy at a container which doesn't exist here, so the proxied
     # request fails upstream. Without MSC4512, Synapse would not know the route at all (404).
-    - name: Request a proxied LiveKit authorization service endpoint
+    - name: Request the proxied LiveKit authorization service endpoints
       ansible.builtin.command:
         argv:
           - docker
@@ -214,19 +215,25 @@
           - "{}"
           - --write-out
           - "\nHTTP_STATUS=%{http_code}"
-          - http://matrix-synapse:{{ matrix_synapse_container_client_api_port }}/_matrix/client/unstable/io.element.msc4195/rtc/livekit/get_token
-      register: matrix_synapse_rtc_proxy_response
+          - http://matrix-synapse:{{ matrix_synapse_container_client_api_port }}/_matrix/client/{{ item }}/rtc/livekit/get_token
+      register: matrix_synapse_rtc_proxy_responses
       changed_when: false
       failed_when: false
+      loop:
+        - v1
+        - unstable/io.element.msc4195
 
-    - name: Assert Synapse proxies the LiveKit authorization service route (MSC4512)
+    - name: Assert Synapse proxies both LiveKit authorization service routes (MSC4512)
       ansible.builtin.assert:
         that:
-          - matrix_synapse_rtc_proxy_response.rc == 0
-          - matrix_synapse_rtc_proxy_response.stdout_lines[-1] is match('HTTP_STATUS=5[0-9][0-9]$')
-          - "'M_UNRECOGNIZED' not in matrix_synapse_rtc_proxy_response.stdout"
-        fail_msg: "Synapse does not route the proxy prefix to the application service: {{ matrix_synapse_rtc_proxy_response.stdout }}"
-        success_msg: "Synapse routes the proxy prefix to the application service"
+          - item.rc == 0
+          - item.stdout_lines[-1] is match('HTTP_STATUS=5[0-9][0-9]$')
+          - "'M_UNRECOGNIZED' not in item.stdout"
+        fail_msg: "Synapse does not route {{ item.item }} to the application service: {{ item.stdout }}"
+        success_msg: "Synapse routes {{ item.item }} to the application service"
+      loop: "{{ matrix_synapse_rtc_proxy_responses.results }}"
+      loop_control:
+        label: "{{ item.item }}"
 
     # The role moved the listener away from 8008. Refusing the upstream default port proves
     # the successful requests above did not accidentally hit an unchanged default listener.

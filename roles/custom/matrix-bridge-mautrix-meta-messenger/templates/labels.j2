@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2024 Slavi Pantaleev
 SPDX-License-Identifier: AGPL-3.0-or-later
 #}
 
-{% if matrix_bridge_mautrix_meta_messenger_container_labels_traefik_enabled and matrix_bridge_mautrix_meta_messenger_container_labels_exposure_enabled %}
+{% if matrix_bridge_mautrix_meta_messenger_container_labels_traefik_enabled and (matrix_bridge_mautrix_meta_messenger_container_labels_exposure_enabled or matrix_bridge_mautrix_meta_messenger_container_labels_direct_media_enabled) %}
 traefik.enable=true
 
 {% if matrix_bridge_mautrix_meta_messenger_container_labels_traefik_docker_network %}
@@ -42,6 +42,36 @@ traefik.http.routers.{{ matrix_bridge_mautrix_meta_messenger_identifier }}-expos
 ############################################################
 #                                                          #
 # /Bridge API exposure                                     #
+#                                                          #
+############################################################
+{% endif %}
+
+{% if matrix_bridge_mautrix_meta_messenger_container_labels_direct_media_enabled %}
+############################################################
+#                                                          #
+# Direct media                                             #
+#                                                          #
+############################################################
+
+traefik.http.services.{{ matrix_bridge_mautrix_meta_messenger_identifier }}-direct-media.loadbalancer.server.port=29319
+
+traefik.http.routers.{{ matrix_bridge_mautrix_meta_messenger_identifier }}-direct-media.rule={{ matrix_bridge_mautrix_meta_messenger_container_labels_direct_media_traefik_rule }}
+
+{% if matrix_bridge_mautrix_meta_messenger_container_labels_direct_media_traefik_priority | int > 0 %}
+traefik.http.routers.{{ matrix_bridge_mautrix_meta_messenger_identifier }}-direct-media.priority={{ matrix_bridge_mautrix_meta_messenger_container_labels_direct_media_traefik_priority }}
+{% endif %}
+
+traefik.http.routers.{{ matrix_bridge_mautrix_meta_messenger_identifier }}-direct-media.service={{ matrix_bridge_mautrix_meta_messenger_identifier }}-direct-media
+traefik.http.routers.{{ matrix_bridge_mautrix_meta_messenger_identifier }}-direct-media.entrypoints={{ matrix_bridge_mautrix_meta_messenger_container_labels_direct_media_traefik_entrypoints }}
+
+traefik.http.routers.{{ matrix_bridge_mautrix_meta_messenger_identifier }}-direct-media.tls={{ matrix_bridge_mautrix_meta_messenger_container_labels_direct_media_traefik_tls | to_json }}
+{% if matrix_bridge_mautrix_meta_messenger_container_labels_direct_media_traefik_tls %}
+traefik.http.routers.{{ matrix_bridge_mautrix_meta_messenger_identifier }}-direct-media.tls.certResolver={{ matrix_bridge_mautrix_meta_messenger_container_labels_direct_media_traefik_tls_certResolver }}
+{% endif %}
+
+############################################################
+#                                                          #
+# /Direct media                                            #
 #                                                          #
 ############################################################
 {% endif %}

@@ -43,13 +43,15 @@ To enable the bridge, add the following configuration to your `inventory/host_va
 matrix_bridge_rustpush_enabled: true
 ```
 
-### Disable Backfill (optional)
+### Disable CloudKit Backfill (optional)
 
-Backfill can be disabled globally if desired via config. By default, the bridge will backfill from iCloud (CloudKit) and APNS if available. Backfill from `chat.db` is only possible when the bridge is running on MacOS.
+The bridge uses iCloud (CloudKit) to backfill message history. This setting disables CloudKit backfill for all logins.
 
 ```yaml
-matrix_bridge_rustpush_backfill_enabled: false
+matrix_bridge_rustpush_cloudkit_backfill: false
 ```
+
+RustPush enables its underlying backfill mechanism at runtime even when `matrix_bridge_rustpush_backfill_enabled` is set to `false`. Use the CloudKit setting above to control whether the bridge imports history.
 
 ### Extending the Configuration
 

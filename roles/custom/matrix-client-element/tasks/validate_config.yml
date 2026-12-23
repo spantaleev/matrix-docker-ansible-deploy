@@ -35,6 +35,16 @@
     - {'old': 'matrix_client_element_welcome_logo_link', 'new': '<removed> (Element Web now renders its own built-in welcome page and no longer loads the custom welcome.html this variable applied to; see matrix_client_element_welcome_headline for alternatives)'}
     - {'old': 'matrix_client_element_page_template_welcome_path', 'new': '<removed> (Element Web now renders its own built-in welcome page; a fully custom page can be self-hosted and wired via embedded_pages.welcome_url in matrix_client_element_configuration_extension_json)'}
 
+- name: Fail if retired HTTP header settings are defined
+  ansible.builtin.fail:
+    msg: >-
+      The variable `{{ item.name }}` has been removed. Delete it from your configuration.
+      {{ item.guidance }}
+  when: "lookup('ansible.builtin.varnames', ('^' + item.name + '$'), wantlist=True) | length > 0"
+  with_items:
+    - {'name': 'matrix_client_element_http_header_xss_protection', 'guidance': 'Use `matrix_client_element_http_header_content_security_policy` to configure CSP.'}
+    - {'name': 'matrix_client_element_floc_optout_enabled', 'guidance': 'Use `matrix_client_element_http_header_content_permission_policy` for supported Permissions-Policy directives.'}
+
 - name: Fail if required Element Web settings not defined
   ansible.builtin.fail:
     msg: >

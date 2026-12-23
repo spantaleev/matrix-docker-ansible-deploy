@@ -6,7 +6,10 @@ SPDX-FileCopyrightText: 2025 Suguru Hirahara
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# Setting up Matrix Corporal (optional, advanced)
+# Setting up Matrix Corporal (optional, advanced, discontinued)
+
+> [!WARNING]
+> Matrix Corporal has been discontinued and will not receive any more updates, not even security fixes. The playbook can still install it for now, but **do not use it for new installations**. If you already use it, [switch away from it](#switching-away-from-matrix-corporal).
 
 > [!WARNING]
 > This is an advanced feature! It requires prior experience with Matrix and a specific need for using [Matrix Corporal](https://github.com/devture/matrix-corporal). If you're unsure whether you have such a need, you most likely don't.
@@ -153,6 +156,30 @@ The following local filesystem paths are mounted in the `matrix-corporal` contai
 - `/matrix/corporal/cache` is mounted at `/var/cache/matrix-corporal` (read and write)
 
 As an example: you can create your own configuration files in `/matrix/corporal/config` and they will appear in `/etc/matrix-corporal` in the Docker container. Your configuration (stuff in `matrix_corporal_policy_provider_config`) needs to refer to these files via the local container paths — `/etc/matrix-corporal` (read-only), `/var/matrix-corporal` (read and write), `/var/cache/matrix-corporal` (read and write).
+
+## Switching away from Matrix Corporal
+
+There is no drop-in replacement. Disabling Matrix Corporal has consequences, so prepare for them **before** you disable it:
+
+- **Revoked users may regain access**. For users with `"active": false` in the policy, Matrix Corporal logs them out and blocks them from logging in, but their Synapse account remains active. Deactivate it in Synapse (for example, using [Ketesa](configuring-playbook-ketesa.md)).
+
+- **Users may be unable to log in**. Matrix Corporal creates users with an `authType` other than `passthrough` with a random Synapse password and authenticates them itself. Set new passwords for these users or use another authentication method, such as [LDAP](configuring-playbook-ldap-auth.md) or [OIDC](configuring-playbook-synapse.md#synapse--openid-connect-for-single-sign-on). Already logged-in users remain logged in.
+
+- **The policy is no longer enforced**. This includes automatic account creation, room memberships and power levels, and restrictions (such as forbidding room creation).
+
+Then:
+
+1. Remove all `matrix_corporal_*` variables from your `vars.yml` file, along with any policy file defined in `aux_file_definitions`
+
+2. If `matrix_synapse_ext_password_provider_rest_auth_endpoint` points to Matrix Corporal, remove the `matrix_synapse_ext_password_provider_rest_auth_*` variables as well
+
+3. Remove the `matrix_synapse_ext_password_provider_shared_secret_auth_*` variables, unless something else (like a bridge) still uses them
+
+4. If you use [your own webserver](configuring-playbook-own-webserver.md) and it sends traffic directly to Matrix Corporal, point it to Synapse instead
+
+5. Re-run the playbook: `just setup-all`. Note that `just install-all` would not uninstall Matrix Corporal.
+
+The playbook stops the service and removes it, but leaves other files in `/matrix/corporal`. These may contain secrets (like the last policy). When you no longer need them, delete that directory.
 
 ## Troubleshooting
 

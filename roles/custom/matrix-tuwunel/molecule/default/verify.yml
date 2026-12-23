@@ -126,6 +126,13 @@
           # Tuwunel normalizes the configured origin to a URL with a trailing slash.
           - matrix_tuwunel_molecule_probe.well_known.body['m.homeserver'].base_url == matrix_tuwunel_config_well_known_client.rstrip('/') + '/'
 
+    - name: Assert Matrix clients can discover the built-in OIDC provider
+      ansible.builtin.assert:
+        that:
+          - matrix_tuwunel_molecule_probe.auth_metadata.status == 200
+          - matrix_tuwunel_molecule_probe.auth_metadata.body.issuer == matrix_tuwunel_config_well_known_client.rstrip('/') + '/'
+          - matrix_tuwunel_molecule_probe.auth_metadata.body.authorization_endpoint == matrix_tuwunel_config_well_known_client.rstrip('/') + '/_tuwunel/oidc/authorize'
+
     - name: Parse the rendered TOML configuration
       ansible.builtin.command:
         argv:
@@ -146,6 +153,8 @@
           - matrix_tuwunel_molecule_config.new_user_displayname_suffix == matrix_tuwunel_config_new_user_displayname_suffix
           - matrix_tuwunel_molecule_config.max_request_size == matrix_tuwunel_config_max_request_size
           - matrix_tuwunel_molecule_config.well_known.client == matrix_tuwunel_config_well_known_client
+          - matrix_tuwunel_molecule_config.authentication.oidc.native_auth
+          - matrix_tuwunel_molecule_config.authentication.login.oidc_aware_preferred
           - not matrix_tuwunel_molecule_config.allow_federation
           - matrix_tuwunel_molecule_config.trusted_servers == []
           - not matrix_tuwunel_molecule_config.grant_admin_to_first_user
