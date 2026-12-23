@@ -62,6 +62,24 @@ If you need wholesale control of the configuration file, copy [`roles/custom/mat
 
 The container image published as `:latest` is built with `io_uring`, `jemalloc`, LDAP, URL preview, sentry telemetry, and zstd compression all enabled, so most opt-in features are simply a configuration toggle away.
 
+### Built-in OIDC for local accounts
+
+To let Matrix clients sign in with local account passwords through [Tuwunel's built-in OIDC provider](https://matrix-construct.github.io/tuwunel/authentication/oidc-server.html), add this to your configuration:
+
+```yaml
+matrix_tuwunel_config_authentication_oidc_native_auth: true
+```
+
+Tuwunel uses `matrix_tuwunel_config_well_known_client` as its issuer URL.
+The playbook sets this to the public homeserver URL when SSL is enabled.
+If you terminate TLS outside the playbook and this value is empty, set it to your public HTTPS homeserver URL.
+Keep the [public `/_tuwunel` route](#the-_tuwunel-api-path) enabled and restart Tuwunel to start the OIDC provider.
+
+The built-in login page accepts local account passwords and offers any configured external identity providers.
+Leave native OIDC disabled if your users sign in with LDAP passwords or JWTs.
+OIDC-aware clients such as Element Web can offer only the built-in page, which supports neither method.
+With external identity providers configured, you can separately set `matrix_tuwunel_config_authentication_login_oidc_aware_preferred: true` to tell OIDC-aware clients that see the legacy SSO flow to offer only OIDC.
+
 ### Identity providers (OAuth2 / OIDC)
 
 Configure one or more `[[global.identity_provider]]` entries via a list. Each entry maps directly to Tuwunel's [identity-provider fields](https://matrix-construct.github.io/tuwunel/authentication/providers.html); only the fields you set are emitted. GitHub, GitLab, and Google have built-in `issuer_url` defaults so a `client_id` plus `client_secret` is enough; for any other `brand` (Apple, Facebook, Keycloak, MAS, Twitter, etc.) you must supply `issuer_url` explicitly:

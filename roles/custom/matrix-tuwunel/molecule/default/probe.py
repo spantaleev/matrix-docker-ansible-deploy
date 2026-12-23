@@ -52,4 +52,5 @@ if access_token:
     result["profile"] = request(f"/_matrix/client/v3/profile/{user_id}/displayname")
     result["media"] = request("/_matrix/client/v1/media/config", access_token=access_token)
 result["well_known"] = request("/.well-known/matrix/client")
+result["auth_metadata"] = request("/_matrix/client/v1/auth_metadata")
 print(json.dumps(result))
