@@ -288,8 +288,7 @@ listeners:
 {% if matrix_synapse_metrics_enabled %}
   - type: metrics
     port: {{ matrix_synapse_metrics_port|to_json }}
-    bind_addresses:
-      - '0.0.0.0'
+    bind_addresses: ['::']
 {% endif %}
 
 {% if matrix_synapse_federation_port_enabled and matrix_synapse_tls_federation_listener_enabled %}
@@ -335,7 +334,7 @@ listeners:
   # Turn on the twisted ssh manhole service on localhost on the given
   # port.
   - port: 9000
-    bind_addresses: ['0.0.0.0']
+    bind_addresses: ['::']
     type: manhole
 {% endif %}
 
@@ -345,7 +344,7 @@ listeners:
   # c.f. https://github.com/element-hq/synapse/tree/master/docs/workers.md
   # HTTP replication: for the workers to send data to the main synapse process
   - port: {{ matrix_synapse_replication_http_port }}
-    bind_addresses: ['0.0.0.0']
+    bind_addresses: ['::']
     type: http
     resources:
       - names: [replication]
