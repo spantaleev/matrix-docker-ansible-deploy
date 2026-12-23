@@ -18,13 +18,23 @@ matrix_bridge_mautrix_discord_scheme: https
 
 matrix_bridge_mautrix_discord_container_image_self_build: false
 matrix_bridge_mautrix_discord_container_image_self_build_repo: "https://mau.dev/mautrix/discord.git"
-matrix_bridge_mautrix_discord_container_image_self_build_branch: "{{ 'main' if matrix_bridge_mautrix_discord_version == 'latest' else matrix_bridge_mautrix_discord_version }}"
+matrix_bridge_mautrix_discord_container_image_self_build_branch: "{{ 'main' if matrix_bridge_mautrix_discord_version == 'latest' else (matrix_bridge_mautrix_discord_fix_commit if matrix_bridge_mautrix_discord_version == 'v0.7.7' else matrix_bridge_mautrix_discord_version) }}"
 
 # renovate: datasource=docker depName=dock.mau.dev/mautrix/discord
 matrix_bridge_mautrix_discord_version: v0.7.7
 
+# Discord rejects the client identity that v0.7.7 presents, so the bridge can neither connect nor send (HTTP 403, code 40333).
+# The fix (https://github.com/beeper/discordgo/pull/13) is in this upstream commit, but in no release yet.
+# It is pinned despite the no-commit-pins rule, because v0.7.7 does not work with Discord at all.
+# The pin applies only while the version above is v0.7.7.
+# Remove it, and its uses in the self-build branch and the image tag, once the version above moves past v0.7.7.
+matrix_bridge_mautrix_discord_fix_commit: 49b87fa6389ba8443e209f24abc7ab3a79b0e962
+
+# Upstream publishes commit builds only as per-architecture tags. A self-build tags its image locally, so it needs no suffix.
+matrix_bridge_mautrix_discord_container_image_tag: "{{ (matrix_bridge_mautrix_discord_fix_commit + ('' if matrix_bridge_mautrix_discord_container_image_self_build else ('-' + ('arm64' if ansible_facts.architecture == 'aarch64' else 'amd64')))) if matrix_bridge_mautrix_discord_version == 'v0.7.7' else matrix_bridge_mautrix_discord_version }}"
+
 # See: https://mau.dev/mautrix/discord/container_registry
-matrix_bridge_mautrix_discord_container_image: "{{ matrix_bridge_mautrix_discord_container_image_registry_prefix }}mautrix/discord:{{ matrix_bridge_mautrix_discord_version }}"
+matrix_bridge_mautrix_discord_container_image: "{{ matrix_bridge_mautrix_discord_container_image_registry_prefix }}mautrix/discord:{{ matrix_bridge_mautrix_discord_container_image_tag }}"
 matrix_bridge_mautrix_discord_container_image_registry_prefix: "{{ 'localhost/' if matrix_bridge_mautrix_discord_container_image_self_build else matrix_bridge_mautrix_discord_container_image_registry_prefix_upstream }}"
 matrix_bridge_mautrix_discord_container_image_registry_prefix_upstream: "{{ matrix_bridge_mautrix_discord_container_image_registry_prefix_upstream_default }}"
 matrix_bridge_mautrix_discord_container_image_registry_prefix_upstream_default: "dock.mau.dev/"

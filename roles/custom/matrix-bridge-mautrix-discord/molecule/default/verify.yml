@@ -15,9 +15,16 @@
   vars_files:
     - "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}/../../../molecule-shared/vars.yml"
     - "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}/../../../molecule-shared/playbook-context.yml"
-  gather_facts: false
+  # The image tag the role pins may depend on the architecture.
+  gather_facts: true
+  gather_subset:
+    - min
 
   vars:
+    # The role's image tag is composed of its version, which is out of scope in this play.
+    matrix_bridge_mautrix_discord_version: "{{ mautrix_discord_role_defaults.matrix_bridge_mautrix_discord_version }}"
+    matrix_bridge_mautrix_discord_fix_commit: "{{ mautrix_discord_role_defaults.matrix_bridge_mautrix_discord_fix_commit }}"
+    matrix_bridge_mautrix_discord_container_image_self_build: "{{ mautrix_discord_role_defaults.matrix_bridge_mautrix_discord_container_image_self_build }}"
     # The role derives this from scheme + hostname + path prefix. Role defaults are out of
     # scope in this play, so it is recomposed from the same three values molecule.yml pinned.
     mautrix_discord_expected_public_address: >-
@@ -186,11 +193,11 @@
     - name: Assert the running container is the version defaults/main.yml pins
       ansible.builtin.assert:
         that:
-          - mautrix_discord_role_defaults.matrix_bridge_mautrix_discord_version in mautrix_discord_image.stdout
+          - mautrix_discord_image.stdout.endswith(':' + mautrix_discord_role_defaults.matrix_bridge_mautrix_discord_container_image_tag)
         fail_msg: >-
           The running container is {{ mautrix_discord_image.stdout }}, which does
-          not carry the pinned version
-          {{ mautrix_discord_role_defaults.matrix_bridge_mautrix_discord_version }}
+          not carry the pinned tag
+          {{ mautrix_discord_role_defaults.matrix_bridge_mautrix_discord_container_image_tag }}
         success_msg: "The running container is the version defaults/main.yml pins"
 
     # The avatar proxy is this role's own reverse-proxy wiring. The labels only appear because
