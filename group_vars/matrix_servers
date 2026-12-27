@@ -4659,6 +4659,7 @@ postgres_backup_systemd_required_services_list_auto: |
 postgres_backup_container_image_registry_prefix_upstream: "{{ matrix_container_global_registry_prefix_override if matrix_container_global_registry_prefix_override else postgres_backup_container_image_registry_prefix_upstream_default }}"
 
 postgres_backup_container_network: "{{ (postgres_container_network if (postgres_enabled and postgres_backup_connection_hostname == postgres_connection_hostname) else postgres_backup_identifier) }}"
+postgres_backup_container_network_deletion_enabled: "{{ postgres_backup_container_network != postgres_container_network }}"
 
 postgres_backup_container_additional_networks_auto: |-
   {{
@@ -4673,7 +4674,7 @@ postgres_backup_connection_port: "{{ postgres_connection_port if postgres_enable
 postgres_backup_connection_username: "{{ postgres_connection_username if postgres_enabled else '' }}"
 postgres_backup_connection_password: "{{ postgres_connection_password if postgres_enabled else '' }}"
 
-postgres_backup_postgres_data_path: "{{ postgres_data_path if postgres_enabled else '' }}"
+postgres_backup_postgres_data_path: "{{ postgres_data_path if (postgres_enabled and postgres_backup_connection_hostname == postgres_connection_hostname) else '' }}"
 postgres_backup_postgres_role_include_name: galaxy/postgres
 
 postgres_backup_databases_auto: "{{ postgres_managed_databases | map(attribute='name') if postgres_enabled else [] }}"
