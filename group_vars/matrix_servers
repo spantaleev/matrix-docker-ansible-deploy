@@ -3707,6 +3707,7 @@ backup_borg_gid: "{{ matrix_user_gid }}"
 backup_borg_container_image_registry_prefix_upstream: "{{ matrix_container_global_registry_prefix_override if matrix_container_global_registry_prefix_override else backup_borg_container_image_registry_prefix_upstream_default }}"
 
 backup_borg_container_network: "{{ postgres_container_network if postgres_enabled else backup_borg_identifier }}"
+backup_borg_container_network_deletion_enabled: "{{ backup_borg_container_network != postgres_container_network }}"
 
 backup_borg_postgresql_version_detection_postgres_role_name: "{{ 'galaxy/postgres' if postgres_enabled else '' }}"
 
