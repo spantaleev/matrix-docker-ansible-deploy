@@ -99,6 +99,15 @@ network:
     #
     # -1 means no limit (which means all chats can be bridged)
     max_member_count: -1
+    # The maximum number of simultaneous Telegram message deletions to handle.
+    # When deleting an entire chat, Telegram sends a message delete event deleting
+    # each message. Bridging those as individual redactions would be very slow and
+    # there's no way to detect that the entire chat was deleted, so it's best to
+    # ignore the deletion event entirely instead.
+    #
+    # -1 means no limit. Telegram sometimes sends mass deletions in batches of 100,
+    # so the default of 95 is slightly below that to avoid handling those.
+    max_telegram_delete: {{ matrix_bridge_mautrix_telegram_max_telegram_delete | int | to_json }}
     # Should personal avatars (that are only visible to specific users) be allowed?
     contact_avatars: false
     # Should contact names be updated from any source even if a name is already set?
