@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: 2026 Boris Stäheli
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+dependency:
+  name: galaxy
+  options:
+    requirements-file: requirements.yml
+    force: true
+driver:
+  name: docker
+platforms:
+  - name: threema-${MOLECULE_DISTRO:-ubuntu2604}-default
+    image: "geerlingguy/docker-${MOLECULE_DISTRO:-ubuntu2604}-ansible:latest"
+    command: ${MOLECULE_DOCKER_COMMAND:-""}
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    cgroupns_mode: host
+    privileged: true
+    pre_build_image: true
+provisioner:
+  name: ansible
+  config_options:
+    defaults:
+      callback_result_format: yaml
+  inventory:
+    group_vars:
+      all:
+        matrix_bridge_threema_container_network: threema-molecule
+
+        # The scenario deliberately stops at the third-party boundary: a bridge without any
+        # paired account proves the playbook contract and never connects to Threema.
+        matrix_bridge_threema_homeserver_address: http://matrix.molecule.local:8008
+        matrix_bridge_threema_homeserver_domain: molecule.local
+
+        # matrix-base provides this in a real run.
+        matrix_architecture: amd64
+
+        # Non-default credentials make schema creation evidence that the role composed and
+        # delivered this connection URI.
+        matrix_bridge_threema_database_hostname: matrix-postgres-molecule
+        matrix_bridge_threema_database_name: molecule_threema
+        matrix_bridge_threema_database_username: molecule_threema
+        matrix_bridge_threema_database_password: molecule_pg_password_3c91e7
+
+        matrix_bridge_threema_appservice_token: molecule_threema_as_token_51d0b2
+        matrix_bridge_threema_homeserver_token: molecule_threema_hs_token_e93a46
+        matrix_bridge_threema_key_storage_password: molecule_key_storage_password_7ab2d5
+
+        # Each value differs from the role default, so that the checks distinguish the
+        # scenario's configuration from the defaults. The dot proves that the registration
+        # escapes the bot's username as a regex.
+        matrix_bridge_threema_appservice_bot_username: molecule.threemabot
+        matrix_bridge_threema_port: 9123
+        matrix_bridge_threema_appservice_bot_displayname: Molecule Threema Bot
+        matrix_bridge_threema_command_prefix: "!molecule-threema"
+        matrix_bridge_threema_displayname_suffix: " (Molecule)"
+        matrix_bridge_threema_allowed_users:
+          - "@alice:molecule.local"
+        matrix_bridge_threema_features_reactions: false
+        matrix_bridge_threema_threema_environment: sandbox
+        matrix_bridge_threema_logging_level: debug
+        matrix_bridge_threema_configuration_extension_yaml: |
+          threema:
+            worker_startup_timeout_seconds: 432
+
+        # Exercise the systemd template's extensible Docker argument list.
+        matrix_bridge_threema_container_extra_arguments:
+          - --env=MOLECULE_THREEMA_COVERAGE=enabled
+
+        # verify.yml is a separate play, where role defaults are not in scope.
+        matrix_bridge_threema_config_path: /matrix/threema-bridge/config
+        matrix_bridge_threema_profiles_path: /matrix/threema-bridge/profiles
+  env:
+    # Workaround for https://github.com/ansible/molecule/issues/4391
+    ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/../..:/.ansible/roles:/usr/share/ansible/roles:/etc/ansible/roles:${ANSIBLE_HOME:-~/.ansible}/roles
+scenario:
+  test_sequence:
+    - dependency
+    - cleanup
+    - destroy
+    - syntax
+    - create
+    - prepare
+    - converge
+    - idempotence
+    - verify
+    - cleanup
+    - destroy
+verifier:
+  name: ansible
