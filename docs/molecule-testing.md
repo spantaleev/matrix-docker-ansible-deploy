@@ -20,6 +20,9 @@ just molecule matrix-alertmanager-receiver converge   # any molecule subcommand
 
 The first run creates a virtualenv in `var/molecule-venv/` (gitignored) from `molecule-shared/requirements.txt`. Docker must be working, and a run takes minutes because it pulls container images.
 
+Run `just molecule-clean` after updating the Python requirements or switching from a checkout that installed its own collections.
+This refreshes the virtualenv on the next run and clears cached collections that can shadow the bundled versions.
+
 `MOLECULE_DISTRO` selects the base image; it defaults to `ubuntu2604`.
 
 Molecule is deliberately **not** part of the `prek` hooks. A run is far too slow to sit in front of a commit, and it needs Docker. Run it when you have touched a role; CI runs it too, asynchronously.
@@ -82,7 +85,10 @@ Role defaults are out of scope there, so any path it reads has to be pinned in t
 `molecule-shared/` holds what would otherwise be duplicated into every role:
 
 - `requirements.txt` — the Python packages, for both CI and `just molecule`.
-- `requirements.yml` — the external Ansible roles and collections the scenarios need. Each scenario symlinks its own `molecule/default/requirements.yml` at this file: Molecule checks for a requirements file at that default path before it will install anything, so pointing at the shared one through `requirements-file` alone is silently ignored.
+  The pinned `ansible` package bundles the collections Molecule uses, including `community.docker`.
+- `requirements.yml` — the external Ansible roles installed from Git.
+  Each scenario symlinks its own `molecule/default/requirements.yml` to this file.
+  Molecule checks that default path before installing dependencies, so pointing at the shared file through `requirements-file` alone does not work.
 - `vars.yml` — helper container images used for probing, pinned once. They carry `# renovate:` annotations and a custom manager in `.github/renovate.json` keeps them current.
 
 A helper image is used to reach a role's container over its own container network. That indirection is deliberate: the roles publish no host port, matching a real deployment, and publishing one for the test would collide between scenarios running in parallel.
@@ -156,24 +162,14 @@ matching substrings. A value landing under the wrong key cannot then pass.
 
 ## Running more than one scenario at once
 
-`bin/molecule.sh` points `ANSIBLE_HOME` at `var/molecule-ansible-home/<role>/`, so each role gets
-its own copy of the Galaxy collections and roles.
-
-This is not an optimisation - it is a correctness fix. Scenarios install their dependencies with
-`force: true`, so two runs sharing `~/.ansible` re-extract the same collections underneath each
-other. The symptom is a collection that was working moments earlier going missing mid-play:
-
-```
-the connection plugin 'community.docker.docker' was not found
-```
-
-If you see that, a concurrent run took the collection out from under you.
+`bin/molecule.sh` points `ANSIBLE_HOME` at `var/molecule-ansible-home/<role>/`.
+Scenarios reinstall their Git role dependencies on each run.
+Separate Ansible homes prevent concurrent scenarios from replacing the same roles during a play.
 
 `ANSIBLE_HOME` is left alone if you have already set it, and is unset in CI - each role runs in its
 own job there, so there is nothing to collide with.
 
-The directories are disposable; `var/` is gitignored. Delete `var/molecule-ansible-home/` to force
-a fresh install.
+The directories are disposable and `var/` is gitignored. Run `just molecule-clean` to clear them.
 
 ## Databases
 
@@ -200,9 +196,8 @@ Tuwunel uses embedded RocksDB instead. Its scenario exercises token-protected re
 
 `just molecule-clean` removes what the runs leave under `var/`.
 
-Two things live there. The per-role Ansible homes are ~7 MB each, rewritten on every run rather
-than grown, so they are bounded by the number of roles that have a scenario. The shared virtualenv
-is the bulk of it, over 500 MB, and is recreated on the next run at the cost of a `pip install`.
+Each role has a small Ansible home. The shared virtualenv takes up most of the space.
+The next run recreates it with a fresh `pip install`.
 
 `--idle-days N` restricts it to what has not been touched in N days, which is what makes it safe to
 run unattended. `--yes` skips the confirmation.

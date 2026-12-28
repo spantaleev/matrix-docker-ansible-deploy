@@ -3,10 +3,8 @@
 #
 # Called through `just molecule-clean [--idle-days N]`.
 #
-# Two things accumulate. The per-role Ansible homes are ~7 MB each and are
-# rewritten on every run rather than growing, so they are bounded by the number
-# of roles that have a scenario. The shared virtualenv is the bulk of it (over
-# 500 MB) and is recreated on the next run, which costs a pip install.
+# Each role has a small Ansible home. The shared virtualenv takes up most of the
+# space and needs a fresh pip install on the next run.
 #
 # Usage:
 #   just molecule-clean                  # everything, after showing what and how much
