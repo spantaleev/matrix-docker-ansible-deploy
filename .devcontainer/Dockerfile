@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-FROM ghcr.io/devture/ansible:15.1.0-r0-4
+FROM ghcr.io/devture/ansible:15.1.0-r0-5
 
 # Install additional packages
 RUN apk add --no-cache \
