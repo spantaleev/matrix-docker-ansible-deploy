@@ -1,3 +1,11 @@
+# 2026-12-31
+
+## Running Ansible in Docker on 32-bit ARM
+
+The [Ansible image](https://github.com/devture/docker-ansible/releases/tag/15.1.0-r0-5) used in our Docker examples and dev container no longer supports 32-bit ARM. If you run it on a 32-bit ARM host, move your playbook and inventory to an `amd64` or `arm64` computer and [run Ansible over SSH](docs/ansible.md#running-ansible-in-a-container-on-another-computer-not-the-matrix-server).
+
+If you previously ran the container on the Matrix server itself, remove `ansible_connection=community.docker.nsenter` from `inventory/hosts` or omit the corresponding command-line option. Configure SSH access to the server from the new computer.
+
 # 2026-12-17
 
 ## Hookshot webhook and GitHub OAuth URLs need updating
