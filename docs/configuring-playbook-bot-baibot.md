@@ -233,7 +233,7 @@ If you'd like to use more than one model, take a look at the [Configuring additi
 
 #### Groq
 
-You can statically-define a single [🤖 agent](https://github.com/etkecc/baibot/blob/main/docs/agents.md) instance powered by the [Groq provider](https://github.com/etkecc/baibot/blob/main/docs/providers.md#groq) with the help of the playbook's preset variables.
+The Groq preset uses the [OpenAI Compatible](#openai-compatible) provider with Groq's API endpoint. You can enable it in your inventory using the variables below.
 
 Here's an example **addition** to your `vars.yml` file:
 
@@ -264,7 +264,7 @@ If you'd like to use more than one model, take a look at the [Configuring additi
 
 #### Mistral
 
-You can statically-define a single [🤖 agent](https://github.com/etkecc/baibot/blob/main/docs/agents.md) instance powered by the [🇫🇷 Mistral provider](https://github.com/etkecc/baibot/blob/main/docs/providers.md#mistral) with the help of the playbook's preset variables.
+The Mistral preset uses the [OpenAI Compatible](#openai-compatible) provider with Mistral's API endpoint. You can enable it in your inventory using the variables below.
 
 Here's an example **addition** to your `vars.yml` file:
 
@@ -329,13 +329,11 @@ If you'd like to use more than one model, take a look at the [Configuring additi
 
 #### OpenAI Compatible
 
-You can statically-define a single [🤖 agent](https://github.com/etkecc/baibot/blob/main/docs/agents.md) instance powered by the [OpenAI Compatible provider](https://github.com/etkecc/baibot/blob/main/docs/providers.md#openai-compatible) with the help of the playbook's preset variables.
+Use the [OpenAI Compatible provider](https://github.com/etkecc/baibot/blob/main/docs/providers.md#openai-compatible) for services that implement the OpenAI API.
 
-This provider allows you to use OpenAI-compatible API services like [OpenRouter](https://github.com/etkecc/baibot/blob/main/docs/providers.md#openrouter), [Together AI](https://github.com/etkecc/baibot/blob/main/docs/providers.md#together-ai), etc.
+The [Groq](#groq) and [Mistral](#mistral) presets now use `openai-compatible` by default. Existing inventories can keep their preset settings and agent IDs. If you explicitly set a provider to `groq` or `mistral`, remove that override to use the new default.
 
-Some of these popular services already have **shortcut** providers (see [supported providers](https://github.com/etkecc/baibot/blob/main/docs/providers.md#supported-providers) leading to this one behind the scenes — this make it easier to get started.
-
-As of this moment, the playbook does not include presets for any of these services, so you'll need to [Configuring additional agents (without a preset)](#configuring-additional-agents-without-a-preset).
+For other services such as OpenRouter or Together AI, [configure an additional agent](#configuring-additional-agents-without-a-preset) with `provider: openai-compatible` and the service's API base URL, key and model IDs. If you use a [deprecated provider ID](https://github.com/etkecc/baibot/blob/main/docs/providers.md#deprecated-provider-presets) in a custom static agent, change only its `provider` field and keep its `id` and `config` block.
 
 #### Configuring additional agents (without a preset)
 
