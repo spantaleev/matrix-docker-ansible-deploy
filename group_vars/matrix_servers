@@ -6506,6 +6506,9 @@ traefik_base_path: "{{ matrix_base_data_path }}/traefik"
 traefik_uid: "{{ matrix_user_uid }}"
 traefik_gid: "{{ matrix_user_gid }}"
 
+# Services may still use this network after uninstalling, such as when switching to `other-traefik-container`.
+traefik_container_network_deletion_enabled: "{{ traefik_container_network != matrix_playbook_reverse_proxyable_services_additional_network }}"
+
 # It's common for setups to deal with large file uploads which may take longer than the default readTimeout (60s).
 # This override (for the `web` entrypoint) also cascades to overriding the `web-secure` entrypoint and the `matrix-federation` entrypoint.
 traefik_config_entrypoint_web_transport_respondingTimeouts_readTimeout: 300s
