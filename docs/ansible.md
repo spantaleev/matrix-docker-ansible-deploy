@@ -55,6 +55,8 @@ If your SSH key is protected by a passphrase, load it into an [ssh-agent](https:
 
 Alternatively, you can run Ansible inside a Docker container (powered by the [ghcr.io/devture/ansible](https://github.com/devture/docker-ansible/pkgs/container/ansible) Docker image).
 
+**The computer running the container must support `linux/amd64` or `linux/arm64`.** Starting with `15.1.0-r0-5`, the image no longer includes `linux/arm/v7`. To manage a 32-bit ARM server, [run the container on another computer](#running-ansible-in-a-container-on-another-computer-not-the-matrix-server) over SSH or [install Ansible directly](#upgrading-ansible).
+
 This ensures that:
 
 - you're using a very recent Ansible version, which is less likely to be incompatible with the playbook
@@ -88,7 +90,7 @@ docker run \
 -w /work \
 --mount type=bind,src=`pwd`,dst=/work \
 --entrypoint=/bin/sh \
-ghcr.io/devture/ansible:15.1.0-r0-4
+ghcr.io/devture/ansible:15.1.0-r0-5
 ```
 
 Once you execute the above command, you'll be dropped into a `/work` directory inside a Docker container. The `/work` directory contains the playbook's code.
@@ -109,7 +111,7 @@ docker run \
 --mount type=bind,src=`pwd`,dst=/work \
 --mount type=bind,src=$HOME/.ssh/id_ed25519,dst=/root/.ssh/id_ed25519,ro \
 --entrypoint=/bin/sh \
-ghcr.io/devture/ansible:15.1.0-r0-4
+ghcr.io/devture/ansible:15.1.0-r0-5
 ```
 
 The above command tries to mount an SSH key (`$HOME/.ssh/id_ed25519`) into the container (at `/root/.ssh/id_ed25519`). If your SSH key is at a different path (not in `$HOME/.ssh/id_ed25519`), adjust that part.
