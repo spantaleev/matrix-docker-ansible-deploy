@@ -55,7 +55,7 @@ If your SSH key is protected by a passphrase, load it into an [ssh-agent](https:
 
 Alternatively, you can run Ansible inside a Docker container (powered by the [ghcr.io/devture/ansible](https://github.com/devture/docker-ansible/pkgs/container/ansible) Docker image).
 
-The image requires a Linux container runtime on `amd64` or `arm64`. This applies to the computer running Ansible, including when you use the dev container. To manage a 32-bit ARM server, you can [run the container on another computer](#running-ansible-in-a-container-on-another-computer-not-the-matrix-server) and connect over SSH.
+**The computer running the container must support `linux/amd64` or `linux/arm64`.** Starting with `15.1.0-r0-5`, the image no longer includes `linux/arm/v7`. To manage a 32-bit ARM server, [run the container on another computer](#running-ansible-in-a-container-on-another-computer-not-the-matrix-server) over SSH or [install Ansible directly](#upgrading-ansible).
 
 This ensures that:
 
