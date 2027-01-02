@@ -181,6 +181,8 @@ matrix_homeserver_container_extra_arguments_auto: |
     +
     (['--mount type=bind,src=' + matrix_bridge_steam_config_path + '/registration.yaml,dst=/matrix-steam-bridge-registration.yaml,ro'] if matrix_bridge_steam_enabled else [])
     +
+    (['--mount type=bind,src=' + matrix_bridge_threema_config_path + '/registration.yaml,dst=/matrix-threema-bridge-registration.yaml,ro'] if matrix_bridge_threema_enabled else [])
+    +
     (['--mount type=bind,src=' + matrix_cactus_comments_app_service_config_file + ',dst=/matrix-cactus-comments.yaml,ro'] if matrix_cactus_comments_enabled else [])
   }}
 
@@ -249,6 +251,8 @@ matrix_homeserver_app_service_config_files_auto: |
     (['/matrix-cactus-comments.yaml'] if matrix_cactus_comments_enabled else [])
     +
     (['/matrix-steam-bridge-registration.yaml'] if matrix_bridge_steam_enabled else [])
+    +
+    (['/matrix-threema-bridge-registration.yaml'] if matrix_bridge_threema_enabled else [])
   }}
 
 # Tells whether any appservice registration file mounted into the homeserver (see `matrix_homeserver_container_extra_arguments_auto`)
@@ -320,6 +324,8 @@ matrix_homeserver_app_service_registration_changed: |
       ([matrix_bridge_sms_registration_result | default({})] if matrix_bridge_sms_enabled else [])
       +
       ([matrix_bridge_steam_registration_result | default({})] if matrix_bridge_steam_enabled else [])
+      +
+      ([matrix_bridge_threema_registration_result | default({})] if matrix_bridge_threema_enabled else [])
       +
       ([matrix_cactus_comments_config_appservice_result | default({})] if matrix_cactus_comments_enabled else [])
     ) | selectattr('changed', 'defined') | selectattr('changed') | list | length > 0
@@ -693,6 +699,13 @@ devture_systemd_service_manager_services_list_auto: |
       'restart_necessary': (matrix_bridge_steam_restart_necessary | bool),
       'groups': ['matrix', 'bridges', 'matrix-steam-bridge'],
     }] if matrix_bridge_steam_enabled else [])
+    +
+    ([{
+      'name': 'matrix-threema-bridge.service',
+      'priority': 2000,
+      'restart_necessary': (matrix_bridge_threema_restart_necessary | bool),
+      'groups': ['matrix', 'bridges', 'threema-bridge'],
+    }] if matrix_bridge_threema_enabled else [])
     +
     ([{
       'name': 'matrix-cactus-comments.service',
@@ -3155,6 +3168,52 @@ matrix_bridge_steam_database_password: "{{ (matrix_homeserver_generic_secret_key
 
 ######################################################################
 #
+# matrix-bridge-threema
+#
+######################################################################
+
+# We don't enable bridges by default.
+matrix_bridge_threema_enabled: false
+
+matrix_bridge_threema_systemd_required_services_list_auto: |
+  {{
+    matrix_addons_homeserver_systemd_services_list
+    +
+    ([postgres_identifier ~ '.service'] if (postgres_enabled and matrix_bridge_threema_database_hostname == postgres_connection_hostname) else [])
+  }}
+
+matrix_bridge_threema_container_image_registry_prefix_upstream: "{{ matrix_container_global_registry_prefix_override if matrix_container_global_registry_prefix_override else matrix_bridge_threema_container_image_registry_prefix_upstream_default }}"
+
+matrix_bridge_threema_container_network: "{{ matrix_addons_container_network }}"
+
+matrix_bridge_threema_container_additional_networks_auto: |-
+  {{
+    (
+      ([] if matrix_addons_homeserver_container_network == '' else [matrix_addons_homeserver_container_network])
+      +
+      ([postgres_container_network] if (postgres_enabled and matrix_bridge_threema_database_hostname == postgres_connection_hostname and matrix_bridge_threema_container_network != postgres_container_network) else [])
+    ) | unique
+  }}
+
+matrix_bridge_threema_appservice_token: "{{ (matrix_homeserver_generic_secret_key + ':threema.as.token') | hash('sha512') | to_uuid }}"
+
+matrix_bridge_threema_homeserver_address: "{{ matrix_addons_homeserver_client_api_url }}"
+matrix_bridge_threema_homeserver_token: "{{ (matrix_homeserver_generic_secret_key + ':threema.hs.token') | hash('sha512') | to_uuid }}"
+
+matrix_bridge_threema_double_puppet_enabled: "{{ matrix_appservice_double_puppet_enabled }}"
+matrix_bridge_threema_double_puppet_as_token: "{{ matrix_appservice_double_puppet_registration_as_token if matrix_appservice_double_puppet_enabled else '' }}"
+
+matrix_bridge_threema_database_hostname: "{{ postgres_connection_hostname if postgres_enabled else '' }}"
+matrix_bridge_threema_database_password: "{{ (matrix_homeserver_generic_secret_key + ':threema.db') | hash('sha512') | to_uuid if postgres_enabled else '' }}"
+
+######################################################################
+#
+# /matrix-bridge-threema
+#
+######################################################################
+
+######################################################################
+#
 # matrix-bot-matrix-reminder-bot
 #
 ######################################################################
@@ -4611,6 +4670,12 @@ postgres_managed_databases_auto: |
     }] if (matrix_bridge_steam_enabled and matrix_bridge_steam_database_engine == 'postgres' and matrix_bridge_steam_database_hostname == postgres_connection_hostname) else [])
     +
     ([{
+      'name': matrix_bridge_threema_database_name,
+      'username': matrix_bridge_threema_database_username,
+      'password': matrix_bridge_threema_database_password,
+    }] if (matrix_bridge_threema_enabled and matrix_bridge_threema_database_engine == 'postgres' and matrix_bridge_threema_database_hostname == postgres_connection_hostname) else [])
+    +
+    ([{
       'name': etherpad_database_name,
       'username': etherpad_database_postgres_username,
       'password': etherpad_database_postgres_password,
@@ -5605,6 +5670,11 @@ matrix_ketesa_config_asManagedUsers_auto: |
       '^@'+(matrix_bridge_steam_appservice_bot_username | default('') | regex_escape)+':'+(matrix_domain | regex_escape)+'$',
       '^@steam_[a-zA-Z0-9]+:'+(matrix_domain | regex_escape)+'$',
     ] if matrix_bridge_steam_enabled else [])
+    +
+    ([
+      '^@'+(matrix_bridge_threema_appservice_bot_username | default('') | regex_escape)+':'+(matrix_domain | regex_escape)+'$',
+      '^@threema_[a-z0-9_]+:'+(matrix_domain | regex_escape)+'$',
+    ] if matrix_bridge_threema_enabled else [])
   }}
 
 ######################################################################

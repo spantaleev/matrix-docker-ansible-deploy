@@ -1,0 +1,51 @@
+#jinja2: lstrip_blocks: True
+homeserver:
+  domain: {{ matrix_bridge_threema_homeserver_domain | to_json }}
+  address: {{ matrix_bridge_threema_homeserver_address | to_json }}
+
+appservice:
+  address: {{ matrix_bridge_threema_appservice_address | to_json }}
+  hostname: "0.0.0.0"
+  port: {{ matrix_bridge_threema_port | to_json }}
+  registration: /data/config/registration.yaml
+  as_token: {{ matrix_bridge_threema_appservice_token | to_json }}
+  hs_token: {{ matrix_bridge_threema_homeserver_token | to_json }}
+  sender_localpart: {{ matrix_bridge_threema_appservice_bot_username | to_json }}
+  id: {{ matrix_bridge_threema_identifier | to_json }}
+  {% if matrix_bridge_threema_appservice_bot_displayname %}
+  bot_displayname: {{ matrix_bridge_threema_appservice_bot_displayname | to_json }}
+  {% endif %}
+  {% if matrix_bridge_threema_appservice_bot_avatar %}
+  bot_avatar: {{ matrix_bridge_threema_appservice_bot_avatar | to_json }}
+  {% endif %}
+
+database:
+  type: {{ matrix_bridge_threema_database_engine | to_json }}
+  uri: {{ matrix_bridge_threema_database_connection_string | to_json }}
+
+bridge:
+  # The bridge requires this setting, but ignores its value and always uses the `threema_` prefix.
+  username_template: {{ 'threema_{{.Identity}}' | to_json }}
+  displayname_template: {{ ('{{.Name}}' + matrix_bridge_threema_displayname_suffix) | to_json }}
+  command_prefix: {{ matrix_bridge_threema_command_prefix | to_json }}
+  allowed_users: {{ matrix_bridge_threema_allowed_users | to_json }}
+  management_room_text:
+    welcome: {{ matrix_bridge_threema_welcome_text | to_json }}
+  features:
+    reactions: {{ matrix_bridge_threema_features_reactions | bool | to_json }}
+    read_receipts: {{ matrix_bridge_threema_features_read_receipts | bool | to_json }}
+
+threema:
+  environment: {{ matrix_bridge_threema_threema_environment | to_json }}
+
+double_puppet:
+  enabled: {{ matrix_bridge_threema_double_puppet_enabled | bool | to_json }}
+  {% if matrix_bridge_threema_double_puppet_as_token %}
+  as_token: {{ matrix_bridge_threema_double_puppet_as_token | to_json }}
+  {% endif %}
+
+profiles_dir: /data/profiles
+
+logging:
+  level: {{ matrix_bridge_threema_logging_level | to_json }}
+  format: json

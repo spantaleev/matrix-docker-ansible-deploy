@@ -1,0 +1,79 @@
+# SPDX-FileCopyrightText: 2026 Boris Stäheli
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+
+- name: Ensure matrix-threema-bridge image is pulled
+  community.docker.docker_image_pull:
+    name: "{{ matrix_bridge_threema_container_image }}"
+    pull: always
+  register: matrix_bridge_threema_container_image_pull_result
+  retries: "{{ devture_playbook_help_container_retries_count }}"
+  delay: "{{ devture_playbook_help_container_retries_delay }}"
+  until: matrix_bridge_threema_container_image_pull_result is not failed
+
+- name: Ensure matrix-threema-bridge paths exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0750'
+    owner: "{{ matrix_user_name }}"
+    group: "{{ matrix_group_name }}"
+  with_items:
+    - "{{ matrix_bridge_threema_base_path }}"
+    - "{{ matrix_bridge_threema_config_path }}"
+    - "{{ matrix_bridge_threema_profiles_path }}"
+
+- name: Ensure matrix-threema-bridge config.yaml installed
+  ansible.builtin.copy:
+    content: "{{ matrix_bridge_threema_configuration | to_nice_yaml(indent=2, width=999999) }}"
+    dest: "{{ matrix_bridge_threema_config_path }}/config.yaml"
+    mode: '0640'
+    owner: "{{ matrix_user_name }}"
+    group: "{{ matrix_group_name }}"
+  register: matrix_bridge_threema_config_result
+
+- name: Ensure matrix-threema-bridge environment variables file installed
+  ansible.builtin.template:
+    src: "{{ role_path }}/templates/env.j2"
+    dest: "{{ matrix_bridge_threema_config_path }}/env"
+    mode: '0640'
+    owner: "{{ matrix_user_name }}"
+    group: "{{ matrix_group_name }}"
+  register: matrix_bridge_threema_env_result
+
+- name: Ensure matrix-threema-bridge registration.yaml installed
+  ansible.builtin.copy:
+    content: "{{ matrix_bridge_threema_registration | to_nice_yaml(indent=2, width=999999) }}"
+    dest: "{{ matrix_bridge_threema_config_path }}/registration.yaml"
+    mode: '0640'
+    owner: "{{ matrix_user_name }}"
+    group: "{{ matrix_group_name }}"
+  register: matrix_bridge_threema_registration_result
+
+- name: Ensure matrix-threema-bridge.service installed
+  ansible.builtin.template:
+    src: "{{ role_path }}/templates/systemd/matrix-threema-bridge.service.j2"
+    dest: "{{ devture_systemd_docker_base_systemd_path }}/matrix-threema-bridge.service"
+    mode: '0644'
+  register: matrix_bridge_threema_systemd_service_result
+
+- name: Ensure matrix-threema-bridge container network is created
+  when: matrix_bridge_threema_container_network != 'host'
+  community.docker.docker_network:
+    enable_ipv6: "{{ devture_systemd_docker_base_ipv6_enabled }}"
+    name: "{{ matrix_bridge_threema_container_network }}"
+    driver: bridge
+    driver_options: "{{ devture_systemd_docker_base_container_networks_driver_options }}"
+
+- name: Determine whether matrix-threema-bridge needs a restart
+  ansible.builtin.set_fact:
+    matrix_bridge_threema_restart_necessary: >-
+      {{
+        matrix_bridge_threema_config_result.changed | default(false)
+        or matrix_bridge_threema_env_result.changed | default(false)
+        or matrix_bridge_threema_registration_result.changed | default(false)
+        or matrix_bridge_threema_systemd_service_result.changed | default(false)
+        or matrix_bridge_threema_container_image_pull_result.changed | default(false)
+      }}

@@ -1,0 +1,306 @@
+# SPDX-FileCopyrightText: 2026 Boris Stäheli
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+# Proves that the bridge accepts the role-rendered configuration and registration, migrates
+# real Postgres, opens its appservice listener, authenticates transactions, and can prepare the
+# Threema Desktop backend. Pairing an account is deliberately outside of this scenario.
+- name: Verify matrix-threema-bridge
+  hosts: all
+  become: true
+  vars_files:
+    - "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}/../../../molecule-shared/vars.yml"
+    - "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}/../../../molecule-shared/playbook-context.yml"
+  vars:
+    threema_url: "http://matrix-threema-bridge:{{ matrix_bridge_threema_port }}"
+    threema_config: "{{ threema_config_file.content | b64decode | from_yaml }}"
+    threema_registration: "{{ threema_registration_file.content | b64decode | from_yaml }}"
+  gather_facts: false
+
+  tasks:
+    # A Renovate version bump changes this source of truth and therefore the image expectation.
+    - name: Load the role's defaults under a separate name
+      ansible.builtin.include_vars:
+        file: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}/defaults/main.yml"
+        name: threema_role_defaults
+
+    # The bridge looks up its bundled Threema Desktop backend last. A failure there would break
+    # pairing.
+    - name: Wait for the bridge to have prepared the Threema backend
+      ansible.builtin.command:
+        argv:
+          - journalctl
+          - --unit=matrix-threema-bridge.service
+          - --output=cat
+          - --no-pager
+      register: threema_journal
+      changed_when: false
+      until: "'runtime artifact' in threema_journal.stdout"
+      retries: 36
+      delay: 5
+      failed_when: false
+
+    - name: Assert the bridge prepared the Threema backend
+      ansible.builtin.assert:
+        that:
+          - "'Prebuilt headless runtime artifact for workers' in threema_journal.stdout"
+        fail_msg: "The bridge did not prepare the Threema backend: {{ threema_journal.stdout_lines[-20:] }}"
+        success_msg: "The bridge prepared the Threema backend"
+
+    # The bridge sets its bot's profile over the client-server API.
+    - name: Assert the bridge applied the configured bot display name
+      ansible.builtin.assert:
+        that:
+          - "'\"displayName\":\"' + matrix_bridge_threema_appservice_bot_displayname + '\"' in threema_journal.stdout"
+        fail_msg: "The bridge did not set its bot's display name to {{ matrix_bridge_threema_appservice_bot_displayname }}"
+        success_msg: "The bridge applied the configured bot display name"
+
+    - name: Read the state of the service
+      ansible.builtin.systemd_service:
+        name: matrix-threema-bridge.service
+      register: threema_service
+
+    # Restart=always makes ActiveState insufficient for detecting a crash loop.
+    - name: Assert the service is active and has not been restarting
+      ansible.builtin.assert:
+        that:
+          - threema_service.status.ActiveState == 'active'
+          - threema_service.status.NRestarts is defined
+          - threema_service.status.NRestarts | int == 0
+        fail_msg: >-
+          matrix-threema-bridge.service is {{ threema_service.status.ActiveState | default('unknown') }}
+          after {{ threema_service.status.NRestarts | default('?') }} restart(s)
+        success_msg: "matrix-threema-bridge.service is active and has not restarted"
+
+    - name: Request the bridge's health endpoint
+      ansible.builtin.command:
+        argv:
+          - docker
+          - run
+          - --rm
+          - --network={{ matrix_bridge_threema_container_network }}
+          - "{{ molecule_shared_image_curl }}"
+          - --silent
+          - --show-error
+          - --fail-with-body
+          - "{{ threema_url }}/health"
+      register: threema_health
+      changed_when: false
+      failed_when: false
+
+    - name: Assert the bridge is healthy on the configured port
+      ansible.builtin.assert:
+        that:
+          - threema_health.rc == 0
+          - threema_health.stdout == 'OK'
+        fail_msg: "The health endpoint returned: {{ threema_health.stdout }} {{ threema_health.stderr }}"
+        success_msg: "The bridge is healthy on the configured port"
+
+    # This is a real inbound appservice handshake using the role-rendered hs_token.
+    - name: Submit empty appservice transactions with the configured token and with another one
+      ansible.builtin.command:
+        argv:
+          - docker
+          - run
+          - --rm
+          - --network={{ matrix_bridge_threema_container_network }}
+          - "{{ molecule_shared_image_curl }}"
+          - --silent
+          - --output
+          - /dev/null
+          - --write-out
+          - "HTTP_STATUS=%{http_code}"
+          - --request
+          - PUT
+          - --header
+          - "Content-Type: application/json"
+          - --header
+          - "Authorization: Bearer {{ item.token }}"
+          - --data-binary
+          - '{"events": [], "ephemeral": []}'
+          - "{{ threema_url }}/_matrix/app/v1/transactions/{{ item.name }}"
+      with_items:
+        - {'name': 'molecule-configured', 'token': "{{ matrix_bridge_threema_homeserver_token }}"}
+        - {'name': 'molecule-wrong', 'token': 'definitely-wrong-token'}
+      register: threema_transactions
+      changed_when: false
+      failed_when: false
+
+    - name: Assert the live appservice accepts only the configured token
+      ansible.builtin.assert:
+        that:
+          - threema_transactions.results[0].stdout == 'HTTP_STATUS=200'
+          - threema_transactions.results[1].stdout == 'HTTP_STATUS=403'
+        fail_msg: "The appservice transaction endpoint did not enforce the rendered hs_token"
+        success_msg: "The live appservice accepts the configured hs_token and rejects another"
+
+    - name: Read the configuration the role rendered
+      ansible.builtin.slurp:
+        src: "{{ matrix_bridge_threema_config_path }}/config.yaml"
+      register: threema_config_file
+
+    - name: Assert the rendered configuration carries the scenario's values
+      ansible.builtin.assert:
+        that:
+          - threema_config.homeserver.address == matrix_bridge_threema_homeserver_address
+          - threema_config.homeserver.domain == matrix_bridge_threema_homeserver_domain
+          - threema_config.appservice.id == 'matrix-threema-bridge'
+          - threema_config.appservice.port == matrix_bridge_threema_port
+          - threema_config.appservice.as_token == matrix_bridge_threema_appservice_token
+          - threema_config.appservice.hs_token == matrix_bridge_threema_homeserver_token
+          - threema_config.appservice.sender_localpart == matrix_bridge_threema_appservice_bot_username
+          - threema_config.appservice.bot_displayname == matrix_bridge_threema_appservice_bot_displayname
+          - "'bot_avatar' not in threema_config.appservice"
+          # Concatenated, so that Ansible does not evaluate the bridge's own template syntax.
+          - threema_config.bridge.username_template == 'threema_{' + '{.Identity}' + '}'
+          - threema_config.bridge.displayname_template == '{' + '{.Name}' + '} (Molecule)'
+          - threema_config.bridge.command_prefix == matrix_bridge_threema_command_prefix
+          - threema_config.bridge.allowed_users == ['@alice:molecule.local']
+          - matrix_bridge_threema_command_prefix in threema_config.bridge.management_room_text.welcome
+          - not threema_config.bridge.features.reactions
+          - threema_config.bridge.features.read_receipts
+          - not threema_config.double_puppet.enabled
+          - threema_config.logging.level == matrix_bridge_threema_logging_level
+        fail_msg: "The rendered configuration does not carry the scenario's values"
+        success_msg: "The rendered configuration carries the scenario's values"
+
+    - name: Assert the configuration extension is merged into the default configuration
+      ansible.builtin.assert:
+        that:
+          - threema_config.threema.environment == 'sandbox'
+          - threema_config.threema.worker_startup_timeout_seconds == 432
+        fail_msg: "threema is {{ threema_config.threema }}"
+        success_msg: "The configuration extension is merged into the default configuration"
+
+    - name: Read the appservice registration the role rendered
+      ansible.builtin.slurp:
+        src: "{{ matrix_bridge_threema_config_path }}/registration.yaml"
+      register: threema_registration_file
+
+    # The bridge knows best what its registration needs to look like.
+    - name: Let the bridge generate a registration from the same configuration
+      ansible.builtin.shell:
+        cmd: >-
+          set -o pipefail &&
+          docker exec matrix-threema-bridge
+          sh -c 'sed "s#/data/config/registration.yaml#/tmp/registration.yaml#" /data/config/config.yaml > /tmp/config.yaml
+          && BRIDGE_CONFIG=/tmp/config.yaml node apps/bridge/dist/main.js --generate-registration > /dev/null
+          && cat /tmp/registration.yaml'
+        executable: /bin/bash
+      register: threema_generated_registration
+      changed_when: false
+
+    - name: Assert the role's registration equals the one the bridge generates
+      ansible.builtin.assert:
+        that:
+          - threema_registration == threema_generated_registration.stdout | from_yaml
+        fail_msg: "The role rendered {{ threema_registration }}, the bridge generated {{ threema_generated_registration.stdout | from_yaml }}"
+        success_msg: "The role's registration equals the one the bridge generates"
+
+    # Tables can appear only after hostname resolution, authentication, and real migrations.
+    - name: List the tables the bridge created in Postgres
+      ansible.builtin.command:
+        argv:
+          - docker
+          - exec
+          - matrix-postgres-molecule
+          - psql
+          - --username={{ matrix_bridge_threema_database_username }}
+          - --dbname={{ matrix_bridge_threema_database_name }}
+          - --tuples-only
+          - --no-align
+          - "--command=SELECT tablename FROM pg_tables WHERE schemaname = 'public'"
+      register: threema_tables
+      changed_when: false
+
+    - name: Assert the bridge migrated its schema into the configured database
+      ansible.builtin.assert:
+        that:
+          - "'schema_migrations' in threema_tables.stdout_lines"
+          - "'user_logins' in threema_tables.stdout_lines"
+          - "'portals' in threema_tables.stdout_lines"
+          - "'events' in threema_tables.stdout_lines"
+        fail_msg: "The tables in {{ matrix_bridge_threema_database_name }} are: {{ threema_tables.stdout_lines }}"
+        success_msg: "The bridge migrated its schema into the configured database"
+
+    - name: Inspect the running bridge container
+      ansible.builtin.command:
+        argv:
+          - docker
+          - container
+          - inspect
+          - matrix-threema-bridge
+      register: threema_container_inspect
+      changed_when: false
+
+    - name: Parse the running bridge container inspection
+      ansible.builtin.set_fact:
+        threema_container: "{{ (threema_container_inspect.stdout | from_json) | first }}"
+
+    - name: Assert the running container uses the exact image pinned by the role
+      ansible.builtin.assert:
+        that:
+          - threema_container.Config.Image == threema_expected_image
+        fail_msg: "The running container uses {{ threema_container.Config.Image }}, expected {{ threema_expected_image }}"
+        success_msg: "The running container uses the exact image pinned by the role"
+      vars:
+        threema_expected_image: >-
+          {{ threema_role_defaults.matrix_bridge_threema_container_image_registry_prefix_upstream_default }}bstaeheli/matrix-threema-bridge:{{ threema_role_defaults.matrix_bridge_threema_version }}
+
+    - name: Assert the running container uses the runtime set by the role
+      ansible.builtin.assert:
+        that:
+          - threema_container.Config.User == (matrix_user_uid | string) + ':' + (matrix_user_gid | string)
+          - threema_container.Config.Env is contains('THREEMA_KEY_STORAGE_PASSWORD=' + matrix_bridge_threema_key_storage_password)
+          - threema_container.Config.Env is contains('MOLECULE_THREEMA_COVERAGE=enabled')
+          - threema_container.HostConfig.CapDrop == ['ALL']
+          - threema_container.HostConfig.ReadonlyRootfs is sameas true
+          - threema_container.HostConfig.Tmpfs.keys() | list == ['/tmp']
+          - not threema_container.HostConfig.Privileged
+        fail_msg: "The running container does not use the role's identity, environment and privileges"
+        success_msg: "The running container uses the role's identity, environment and privileges"
+
+    - name: Assert the running container carries the role's exact bind mounts
+      ansible.builtin.assert:
+        that:
+          - threema_config_mount.Source | default('') == matrix_bridge_threema_config_path
+          - not threema_config_mount.RW | default(true)
+          - threema_profiles_mount.Source | default('') == matrix_bridge_threema_profiles_path
+          - threema_profiles_mount.RW | default(false)
+          - threema_container.Mounts | length == 2
+        fail_msg: "The running container has the mounts {{ threema_container.Mounts }}"
+        success_msg: "The running container carries read-only config and writable profiles mounts"
+      vars:
+        threema_config_mount: "{{ threema_container.Mounts | selectattr('Destination', 'equalto', '/data/config') | first | default({}) }}"
+        threema_profiles_mount: "{{ threema_container.Mounts | selectattr('Destination', 'equalto', '/data/profiles') | first | default({}) }}"
+
+    - name: Assert the running container has the exact network and port exposure
+      ansible.builtin.assert:
+        that:
+          - threema_container.NetworkSettings.Networks.keys() | list == [matrix_bridge_threema_container_network]
+          - threema_container.HostConfig.PortBindings | default({}, true) | length == 0
+        fail_msg: >-
+          The container has unexpected networks or host ports:
+          networks={{ threema_container.NetworkSettings.Networks.keys() | list }},
+          ports={{ threema_container.HostConfig.PortBindings | default({}) }}
+        success_msg: "The container uses only its dedicated network and publishes no host ports"
+
+    # These files contain the tokens, the database password and the key storage password.
+    - name: Inspect the permissions of the files holding secrets
+      ansible.builtin.stat:
+        path: "{{ matrix_bridge_threema_config_path }}/{{ item }}"
+      with_items:
+        - config.yaml
+        - env
+        - registration.yaml
+      register: threema_secret_files
+
+    - name: Assert only the matrix user and group can read the files holding secrets
+      ansible.builtin.assert:
+        that:
+          - threema_secret_files.results | map(attribute='stat.mode') | list == ['0640', '0640', '0640']
+          - threema_secret_files.results | map(attribute='stat.uid') | unique == [matrix_user_uid]
+          - threema_secret_files.results | map(attribute='stat.gid') | unique == [matrix_user_gid]
+        fail_msg: "Unexpected permissions on the files holding secrets"
+        success_msg: "Only the matrix user and group can read the files holding secrets"

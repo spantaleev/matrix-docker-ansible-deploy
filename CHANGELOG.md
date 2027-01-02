@@ -1,3 +1,11 @@
+# 2026-12-29
+
+## Support for bridging to Threema
+
+The playbook can now bridge [Threema](https://threema.com/) via [matrix-threema-bridge](https://github.com/bstaeheli/matrix-threema-bridge), an unofficial bridge built on the code of Threema Desktop. It connects to your existing Threema account as an additional device and bridges text messages, media, reactions and read receipts, in direct chats and groups.
+
+The bridge is only available for the `amd64` architecture and does not support encrypted Matrix rooms. See [Setting up Threema bridging](docs/configuring-playbook-bridge-threema.md) to get started.
+
 # 2026-12-17
 
 ## Hookshot webhook and GitHub OAuth URLs need updating

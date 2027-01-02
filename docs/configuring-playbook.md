@@ -180,6 +180,8 @@ Bridges can be used to connect your Matrix installation with third-party communi
 
 - [Setting up MX Puppet Steam bridging](configuring-playbook-bridge-mx-puppet-steam.md)
 
+- [Setting up Threema bridging](configuring-playbook-bridge-threema.md)
+
 - [Setting up Postmoogle email bridging](configuring-playbook-bridge-postmoogle.md)
 
 - [Setting up Matrix SMS bridging](configuring-playbook-bridge-matrix-bridge-sms.md)
